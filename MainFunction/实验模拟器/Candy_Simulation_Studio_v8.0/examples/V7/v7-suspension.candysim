@@ -1,0 +1,13 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-suspension",
+  "params": {
+    "track": 1.56,
+    "upperLength": 0.27,
+    "lowerLength": 0.36,
+    "upright": 0.3,
+    "travel": 0.14,
+    "frequency": 0.5
+  }
+}

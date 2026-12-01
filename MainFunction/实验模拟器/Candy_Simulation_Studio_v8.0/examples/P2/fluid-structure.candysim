@@ -1,0 +1,12 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "fluid-structure",
+  "params": {
+    "drive": 2500,
+    "frequency": 2,
+    "spring": 18000,
+    "mass": 12,
+    "damping": 35
+  }
+}

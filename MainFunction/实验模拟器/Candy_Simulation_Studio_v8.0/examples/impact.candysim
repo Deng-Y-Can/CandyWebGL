@@ -1,0 +1,13 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "impact",
+  "params": {
+    "gravity": 9.81,
+    "bounce": 0.65,
+    "friction": 0.45,
+    "mass": 1,
+    "speed": 7,
+    "targetMass": 2
+  }
+}

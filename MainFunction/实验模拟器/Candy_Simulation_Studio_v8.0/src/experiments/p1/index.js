@@ -1,0 +1,2 @@
+import {vehicle} from './vehicle.js';import {robot} from './robot.js';import {softExperiments} from './soft.js';import {fluidExperiments} from './fluids.js';import {opticalExperiments} from './optics.js';import {emExperiments} from './em.js';import {chemicalExperiments} from './chem.js';
+export const p1Experiments=[vehicle,robot,...softExperiments,...fluidExperiments,...opticalExperiments,...emExperiments,...chemicalExperiments];

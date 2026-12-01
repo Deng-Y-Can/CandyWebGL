@@ -1,0 +1,2 @@
+// Dense small-system pivoted elimination. Returns null on a singular pivot.
+export function linear(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let k=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j;[M[i],M[k]]=[M[k],M[i]];const d=M[i][i];if(Math.abs(d)<1e-15)return null;for(let j=i;j<=n;j++)M[i][j]/=d;for(let r=0;r<n;r++)if(r!==i){const v=M[r][i];for(let j=i;j<=n;j++)M[r][j]-=v*M[i][j];}}return M.map(r=>r[n]);}

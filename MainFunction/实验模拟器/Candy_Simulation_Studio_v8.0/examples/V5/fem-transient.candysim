@@ -1,0 +1,14 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "fem-transient",
+  "params": {
+    "force": 1000,
+    "frequency": 8,
+    "damping": 0.03,
+    "E": 2,
+    "rho": 1200,
+    "scale": 300,
+    "load": "sine"
+  }
+}

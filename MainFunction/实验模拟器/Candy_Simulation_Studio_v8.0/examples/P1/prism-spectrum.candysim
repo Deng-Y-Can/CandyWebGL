@@ -1,0 +1,12 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "prism-spectrum",
+  "params": {
+    "angle": 18,
+    "apex": 60,
+    "A": 1.5046,
+    "B": 0.0042,
+    "n": 15
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-cfd",
+  "params": {
+    "nx": 10,
+    "ny": 6,
+    "nz": 6,
+    "density": 1.2,
+    "viscosity": 0.02,
+    "lid": 1.8,
+    "smagorinsky": 0.15,
+    "field": "speed",
+    "slice": 0.7
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "fem-static",
+  "params": {
+    "nx": 10,
+    "ny": 3,
+    "E": 2,
+    "nu": 0.3,
+    "rho": 1200,
+    "force": 1000,
+    "scale": 500,
+    "field": "stress"
+  }
+}

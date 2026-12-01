@@ -1,0 +1,275 @@
+
+> candy-webgl-simulation@1.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: sphere ray distance and outward normal, nearest sorted, masks and triggers
+ok 1 - sphere ray distance and outward normal, nearest sorted, masks and triggers
+  ---
+  duration_ms: 2.441309
+  type: 'test'
+  ...
+# Subtest: ray OBB in rotated local frame and inside-origin exit
+ok 2 - ray OBB in rotated local frame and inside-origin exit
+  ---
+  duration_ms: 0.408063
+  type: 'test'
+  ...
+# Subtest: sphere sweep accurate contact point and no expanded corner false positive
+ok 3 - sphere sweep accurate contact point and no expanded corner false positive
+  ---
+  duration_ms: 0.41238
+  type: 'test'
+  ...
+# Subtest: boxcast translation SAT hits stationary rotated box; sphere intentionally excluded
+ok 4 - boxcast translation SAT hits stationary rotated box; sphere intentionally excluded
+  ---
+  duration_ms: 0.551369
+  type: 'test'
+  ...
+# Subtest: overlap sphere and OBB respect mask
+ok 5 - overlap sphere and OBB respect mask
+  ---
+  duration_ms: 0.822086
+  type: 'test'
+  ...
+# Subtest: triangle mesh BVH ray and barycentric coordinates
+ok 6 - triangle mesh BVH ray and barycentric coordinates
+  ---
+  duration_ms: 0.603036
+  type: 'test'
+  ...
+# Subtest: OBB SAT overlap and separation
+ok 7 - OBB SAT overlap and separation
+  ---
+  duration_ms: 0.82495
+  type: 'test'
+  ...
+# Subtest: head-on equal mass elastic collision preserves momentum and kinetic energy
+ok 8 - head-on equal mass elastic collision preserves momentum and kinetic energy
+  ---
+  duration_ms: 3.13389
+  type: 'test'
+  ...
+# Subtest: trigger enter stay exit without physical impulse
+ok 9 - trigger enter stay exit without physical impulse
+  ---
+  duration_ms: 4.688066
+  type: 'test'
+  ...
+# Subtest: CCD sphere does not cross thin static wall in one step
+ok 10 - CCD sphere does not cross thin static wall in one step
+  ---
+  duration_ms: 0.465089
+  type: 'test'
+  ...
+# Subtest: fixed clock single and pause, independent render frame grouping
+ok 11 - fixed clock single and pause, independent render frame grouping
+  ---
+  duration_ms: 0.424609
+  type: 'test'
+  ...
+# Subtest: Snell, reflection, Fresnel and total internal reflection
+ok 12 - Snell, reflection, Fresnel and total internal reflection
+  ---
+  duration_ms: 0.16588
+  type: 'test'
+  ...
+# Subtest: gear ratio, rack velocity and Willis relation
+ok 13 - gear ratio, rack velocity and Willis relation
+  ---
+  duration_ms: 0.09998
+  type: 'test'
+  ...
+# Subtest: reaction conserves A+C and B+C; no negative concentrations
+ok 14 - reaction conserves A+C and B+C; no negative concentrations
+  ---
+  duration_ms: 0.549325
+  type: 'test'
+  ...
+# Subtest: heat diffusion stable boundary and max principle
+ok 15 - heat diffusion stable boundary and max principle
+  ---
+  duration_ms: 0.345209
+  type: 'test'
+  ...
+# Subtest: RC analytic one time constant
+ok 16 - RC analytic one time constant
+  ---
+  duration_ms: 0.081843
+  type: 'test'
+  ...
+# Subtest: Torricelli height never negative; strong acid/base equivalence pH 7
+ok 17 - Torricelli height never negative; strong acid/base equivalence pH 7
+  ---
+  duration_ms: 0.109945
+  type: 'test'
+  ...
+# Subtest: configuration roundtrip and CSV escape
+ok 18 - configuration roundtrip and CSV escape
+  ---
+  duration_ms: 0.373221
+  type: 'test'
+  ...
+# Subtest: experiment runtime: sandbox
+ok 19 - experiment runtime: sandbox
+  ---
+  duration_ms: 7.623518
+  type: 'test'
+  ...
+# Subtest: experiment runtime: impact
+ok 20 - experiment runtime: impact
+  ---
+  duration_ms: 46.884064
+  type: 'test'
+  ...
+# Subtest: experiment runtime: stack
+ok 21 - experiment runtime: stack
+  ---
+  duration_ms: 1321.621515
+  type: 'test'
+  ...
+# Subtest: experiment runtime: pendulum
+ok 22 - experiment runtime: pendulum
+  ---
+  duration_ms: 13.96554
+  type: 'test'
+  ...
+# Subtest: experiment runtime: spring
+ok 23 - experiment runtime: spring
+  ---
+  duration_ms: 5.532585
+  type: 'test'
+  ...
+# Subtest: experiment runtime: projectile
+ok 24 - experiment runtime: projectile
+  ---
+  duration_ms: 8.921228
+  type: 'test'
+  ...
+# Subtest: experiment runtime: gears
+ok 25 - experiment runtime: gears
+  ---
+  duration_ms: 14.654685
+  type: 'test'
+  ...
+# Subtest: experiment runtime: optics
+ok 26 - experiment runtime: optics
+  ---
+  duration_ms: 0.357337
+  type: 'test'
+  ...
+# Subtest: experiment runtime: queries
+ok 27 - experiment runtime: queries
+  ---
+  duration_ms: 1.108737
+  type: 'test'
+  ...
+# Subtest: experiment runtime: heat
+ok 28 - experiment runtime: heat
+  ---
+  duration_ms: 1.874787
+  type: 'test'
+  ...
+# Subtest: experiment runtime: reaction
+ok 29 - experiment runtime: reaction
+  ---
+  duration_ms: 1.046532
+  type: 'test'
+  ...
+# Subtest: experiment runtime: titration
+ok 30 - experiment runtime: titration
+  ---
+  duration_ms: 0.370547
+  type: 'test'
+  ...
+# Subtest: experiment runtime: fluid
+ok 31 - experiment runtime: fluid
+  ---
+  duration_ms: 0.428824
+  type: 'test'
+  ...
+# Subtest: experiment runtime: rc
+ok 32 - experiment runtime: rc
+  ---
+  duration_ms: 0.470037
+  type: 'test'
+  ...
+# Subtest: experiment runtime: crank
+ok 33 - experiment runtime: crank
+  ---
+  duration_ms: 0.38556
+  type: 'test'
+  ...
+# Subtest: experiment runtime: trigger
+ok 34 - experiment runtime: trigger
+  ---
+  duration_ms: 10.205559
+  type: 'test'
+  ...
+# Subtest: experiment runtime: lidar
+ok 35 - experiment runtime: lidar
+  ---
+  duration_ms: 2.513899
+  type: 'test'
+  ...
+# Subtest: gear geometry spur
+ok 36 - gear geometry spur
+  ---
+  duration_ms: 11.902659
+  type: 'test'
+  ...
+# Subtest: gear geometry helical
+ok 37 - gear geometry helical
+  ---
+  duration_ms: 27.097315
+  type: 'test'
+  ...
+# Subtest: gear geometry bevel
+ok 38 - gear geometry bevel
+  ---
+  duration_ms: 7.373682
+  type: 'test'
+  ...
+# Subtest: gear geometry worm
+ok 39 - gear geometry worm
+  ---
+  duration_ms: 8.992775
+  type: 'test'
+  ...
+# Subtest: gear geometry internal
+ok 40 - gear geometry internal
+  ---
+  duration_ms: 3.897948
+  type: 'test'
+  ...
+# Subtest: gear geometry rack
+ok 41 - gear geometry rack
+  ---
+  duration_ms: 1.637381
+  type: 'test'
+  ...
+# Subtest: gear geometry planet
+ok 42 - gear geometry planet
+  ---
+  duration_ms: 5.679306
+  type: 'test'
+  ...
+# Subtest: capsule overlap and swept segment against sphere and rotated OBB
+ok 43 - capsule overlap and swept segment against sphere and rotated OBB
+  ---
+  duration_ms: 1.068777
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1627.335061
+All JavaScript syntax checks passed.
+
+Browser navigation blocked by administrator; WebGL integration not validated.

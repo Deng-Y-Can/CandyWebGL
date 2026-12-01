@@ -1,0 +1,14 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "fem-modal",
+  "params": {
+    "nx": 10,
+    "ny": 3,
+    "E": 2,
+    "nu": 0.3,
+    "rho": 1200,
+    "mode": "1",
+    "amplitude": 0.3
+  }
+}

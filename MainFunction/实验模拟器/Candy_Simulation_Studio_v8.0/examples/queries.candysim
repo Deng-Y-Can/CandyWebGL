@@ -1,0 +1,15 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "queries",
+  "params": {
+    "mode": "all",
+    "yaw": 0,
+    "pitch": 0,
+    "range": 13,
+    "radius": 0.6,
+    "half": 0.8,
+    "mask": "3",
+    "trigger": "yes"
+  }
+}

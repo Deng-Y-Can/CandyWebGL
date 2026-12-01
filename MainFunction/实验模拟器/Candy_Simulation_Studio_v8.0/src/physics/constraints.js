@@ -1,0 +1,5 @@
+import {sub,add,scale,len,unit,dot,rot,cross,clamp,EPS} from '../core/math.js';
+export function effective(a,b,p,n){const ra=sub(p,a.p),rb=sub(p,b.p);return a.invMass+b.invMass+dot(n,add(cross(a.invInertia(cross(ra,n)),ra),cross(b.invInertia(cross(rb,n)),rb)));}
+// Distance constraints use XPBD-like position correction and axial velocity correction.
+export class DistanceJoint{constructor(a,b,length,stiffness=1){this.a=a;this.b=b;this.length=length;this.stiffness=stiffness;}solve(){const {a,b}=this,d=sub(b.p,a.p),l=len(d),sum=a.invMass+b.invMass;if(l<EPS||sum===0)return;const n=scale(d,1/l),c=(l-this.length)*this.stiffness/sum;a.p=add(a.p,scale(n,c*a.invMass));b.p=sub(b.p,scale(n,c*b.invMass));const v=dot(sub(b.v,a.v),n)/sum;a.v=add(a.v,scale(n,v*a.invMass));b.v=sub(b.v,scale(n,v*b.invMass));}}
+export class Spring{constructor(a,b,length,k=20,damping=1){Object.assign(this,{a,b,length,k,damping});}apply(){const {a,b}=this,d=sub(b.p,a.p),l=len(d);if(l<EPS)return;const n=scale(d,1/l),f=scale(n,this.k*(l-this.length)+this.damping*dot(sub(b.v,a.v),n));a.force(f);b.force(scale(f,-1));}}

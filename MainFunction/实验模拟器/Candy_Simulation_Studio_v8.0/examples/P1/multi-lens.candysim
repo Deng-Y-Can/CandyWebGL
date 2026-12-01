@@ -1,0 +1,16 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "multi-lens",
+  "params": {
+    "radius": 2.2,
+    "second": 3,
+    "spacing": 2,
+    "A": 1.5046,
+    "B": 0.0042,
+    "aperture": 0.75,
+    "rays": 7,
+    "spectrum": 7,
+    "beam": "parallel"
+  }
+}

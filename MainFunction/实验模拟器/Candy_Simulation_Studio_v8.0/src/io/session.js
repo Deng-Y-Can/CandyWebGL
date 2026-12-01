@@ -1,0 +1,3 @@
+export function download(name,content,type='application/json'){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+export function csv(rows){if(!rows.length)return '';const keys=[...new Set(rows.flatMap(x=>Object.keys(x)))],q=v=>'"'+String(v??'').replaceAll('"','""')+'"';return '\ufeff'+[keys.map(q).join(','),...rows.map(x=>keys.map(k=>q(x[k])).join(','))].join('\r\n');}
+export function parseProject(text){const d=JSON.parse(text);if(d.format!=='CandySim' || d.version!==1 ||typeof d.experiment!=='string'||!d.params||typeof d.params!=='object')throw Error('无效 CandySim 实验配置');return d;}

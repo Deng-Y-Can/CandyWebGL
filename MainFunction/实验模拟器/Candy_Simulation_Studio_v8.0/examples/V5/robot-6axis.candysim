@@ -1,0 +1,23 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "robot-6axis",
+  "params": {
+    "mode": "joint",
+    "q0": 35,
+    "q1": 45,
+    "q2": -70,
+    "q3": 25,
+    "q4": 30,
+    "q5": -20,
+    "x": 2.2,
+    "y": 1.8,
+    "z": 0.7,
+    "rx": 0,
+    "ry": 0,
+    "rz": 0,
+    "speed": 1.2,
+    "damping": 0.045,
+    "radius": 0.35
+  }
+}

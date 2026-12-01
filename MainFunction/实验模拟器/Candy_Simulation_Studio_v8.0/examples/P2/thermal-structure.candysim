@@ -1,0 +1,12 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "thermal-structure",
+  "params": {
+    "power": 50000,
+    "alpha": 80,
+    "k": 12,
+    "constraint": "both",
+    "scale": 100
+  }
+}

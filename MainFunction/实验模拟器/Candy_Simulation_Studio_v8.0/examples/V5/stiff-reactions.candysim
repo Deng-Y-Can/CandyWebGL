@@ -1,0 +1,12 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "stiff-reactions",
+  "params": {
+    "fast": 500,
+    "back": 20,
+    "slow": 0.3,
+    "reverse": 0.1,
+    "initial": 1
+  }
+}

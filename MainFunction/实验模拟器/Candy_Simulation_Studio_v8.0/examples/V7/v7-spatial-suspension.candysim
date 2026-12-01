@@ -1,0 +1,14 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-spatial-suspension",
+  "params": {
+    "travel": 0.1,
+    "rack": 0.02,
+    "frequency": 0.5,
+    "caster": -0.035,
+    "upperZ": 0.772,
+    "innerY": 0.1,
+    "innerZ": 0.43
+  }
+}

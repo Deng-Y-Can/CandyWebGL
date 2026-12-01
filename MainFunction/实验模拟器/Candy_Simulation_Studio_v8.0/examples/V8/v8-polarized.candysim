@@ -1,0 +1,16 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v8-polarized",
+  "params": {
+    "angle": 45,
+    "phase": 0,
+    "plate": 90,
+    "analyzer": 30,
+    "offset": 0.2,
+    "A": 1.5,
+    "B": 0.004,
+    "depth": 9,
+    "spectrum": 5
+  }
+}

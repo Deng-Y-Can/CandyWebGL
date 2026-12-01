@@ -1,0 +1,16 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-fracture",
+  "params": {
+    "n": 3,
+    "pull": 1.2,
+    "modulus": 2500,
+    "toughness": 8,
+    "damageRate": 8,
+    "yieldStrain": 0.1,
+    "plasticRate": 0.6,
+    "soft": 25,
+    "iterations": 5
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "shallow-water",
+  "params": {
+    "initial": "radial",
+    "left": 1.4,
+    "right": 0.35,
+    "nx": 40,
+    "ny": 24
+  }
+}

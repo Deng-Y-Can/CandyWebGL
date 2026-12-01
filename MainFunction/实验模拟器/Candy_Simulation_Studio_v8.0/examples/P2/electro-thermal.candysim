@@ -1,0 +1,11 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "electro-thermal",
+  "params": {
+    "voltage": 24,
+    "resistivity": 20,
+    "beta": 4,
+    "cooling": 8
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "soft-block",
+  "params": {
+    "n": 4,
+    "soft": 8,
+    "iterations": 7,
+    "wind": 1
+  }
+}

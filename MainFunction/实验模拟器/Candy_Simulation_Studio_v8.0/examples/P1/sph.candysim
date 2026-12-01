@@ -1,0 +1,11 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "sph",
+  "params": {
+    "nx": 15,
+    "ny": 12,
+    "sound": 14,
+    "viscosity": 0.12
+  }
+}

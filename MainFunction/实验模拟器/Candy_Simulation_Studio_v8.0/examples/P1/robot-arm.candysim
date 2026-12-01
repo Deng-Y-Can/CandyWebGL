@@ -1,0 +1,16 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "robot-arm",
+  "params": {
+    "mode": "ik",
+    "x": -2,
+    "y": 1.1,
+    "z": 1,
+    "yaw": 40,
+    "shoulder": 35,
+    "elbow": -60,
+    "radius": 0.55,
+    "speed": 0.9
+  }
+}

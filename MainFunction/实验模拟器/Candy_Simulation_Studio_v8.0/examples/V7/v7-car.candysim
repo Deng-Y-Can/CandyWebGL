@@ -1,0 +1,33 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-car",
+  "params": {
+    "control": "auto",
+    "mass": 1200,
+    "throttle": 0.6,
+    "brake": 0,
+    "steer": 4,
+    "road": "bumps",
+    "suspensionMode": "spatial",
+    "drive": "rwd",
+    "diff": "lsd",
+    "shift": "auto",
+    "gear": 1,
+    "maxTorque": 250,
+    "clutch": 420,
+    "finalDrive": 3.9,
+    "unsprung": 40,
+    "spring": 48000,
+    "damper": 4200,
+    "tireK": 180000,
+    "antiRoll": 7000,
+    "mu": 1,
+    "bump": 0.035,
+    "splitGrip": 0.25,
+    "relax": 0.3,
+    "brakeTorque": 1600,
+    "abs": "on",
+    "tc": "on"
+  }
+}

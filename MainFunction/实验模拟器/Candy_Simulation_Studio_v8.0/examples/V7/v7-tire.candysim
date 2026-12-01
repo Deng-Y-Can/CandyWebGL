@@ -1,0 +1,20 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-tire",
+  "params": {
+    "load": 3500,
+    "mu": 0.95,
+    "angle": 6,
+    "camber": -2,
+    "Bx": 10,
+    "Cx": 1.65,
+    "Ex": 0.35,
+    "By": 7,
+    "Cy": 1.35,
+    "Ey": -0.3,
+    "loadSensitivity": 0.12,
+    "trail": 0.05,
+    "maxSlip": 0.4
+  }
+}

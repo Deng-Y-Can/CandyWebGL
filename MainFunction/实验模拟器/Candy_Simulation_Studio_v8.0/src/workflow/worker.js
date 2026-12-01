@@ -1,0 +1,1 @@
+import {executeBatch} from './batch.js';self.onmessage=async e=>{try{const result=await executeBatch(e.data,{progress:p=>self.postMessage({progress:p})});self.postMessage({result});}catch(e){self.postMessage({error:e.message});}};

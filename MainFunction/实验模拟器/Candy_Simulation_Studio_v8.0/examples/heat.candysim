@@ -1,0 +1,10 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "heat",
+  "params": {
+    "hot": 100,
+    "cold": 20,
+    "alpha": 0.15
+  }
+}

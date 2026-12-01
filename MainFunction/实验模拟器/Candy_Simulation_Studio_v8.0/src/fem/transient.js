@@ -1,0 +1,9 @@
+import {inner} from './sparse.js';
+// Modal superposition, constant force per substep; exact damped oscillator update for underdamped modes.
+export class ModalDynamics{constructor(fem,force,{count=3,damping=.02}={}){if(!(damping>=0&&damping<1))throw Error('阻尼比需在[0,1)');this.fem=fem;this.modes=fem.modes(count,{maxIterations:400,tol:1e-5});if(this.modes.some(m=>!m.converged||!(m.frequency>0)))throw Error('模态未收敛');this.load=this.modes.map(m=>inner(m.u,force));this.x=new Float64Array(this.modes.length);this.v=this.x.slice();this.damping=damping;}
+ step(dt,factor=1){for(const [i,m] of this.modes.entries()){const w=2*Math.PI*m.frequency,z=this.damping,a=z*w,b=w*Math.sqrt(1-z*z),s=Math.sin(b*dt),c=Math.cos(b*dt),d=Math.exp(-a*dt),eq=this.load[i]*factor/(w*w),x=this.x[i]-eq,v=this.v[i];this.x[i]=eq+d*(x*c+(v+a*x)/b*s);this.v[i]=d*(v*c-(w*w*x+a*v)/b*s);}}
+ displacement(){const u=new Float64Array(this.fem.free.length);for(const [i,m] of this.modes.entries())for(let k=0;k<u.length;k++)u[k]+=m.u[k]*this.x[i];return u;}
+ energy(){return this.x.reduce((s,x,i)=>s+.5*(this.v[i]**2+(2*Math.PI*this.modes[i].frequency*x)**2),0);}}
+// Displacement-controlled uniaxial bilinear elastoplastic material.
+export class PlasticBar{constructor({E=2e9,yieldStress=20e6,H=1e8,length=2,area=.01}={}){if(![E,yieldStress,H,length,area].every(Number.isFinite)||E<=0||yieldStress<=0||H<0||length<=0||area<=0)throw Error('杆材无效');Object.assign(this,{E,yieldStress,H,length,area});this.plastic=0;this.accum=0;this.stress=0;this.strain=0;this.work=0;}
+ setLength(l){if(!(l>0&&Number.isFinite(l)))throw Error('变形长度无效');const e=(l-this.length)/this.length,trial=this.E*(e-this.plastic),f=Math.abs(trial)-(this.yieldStress+this.H*this.accum);if(f>0){const d=f/(this.E+this.H),sign=Math.sign(trial);this.plastic+=d*sign;this.accum+=d;this.work+=this.yieldStress*d*this.area*this.length;}this.strain=e;this.stress=this.E*(e-this.plastic);return this.stress*this.area;}}

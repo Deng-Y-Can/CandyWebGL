@@ -1,0 +1,14 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "reaction-diffusion",
+  "params": {
+    "n": 40,
+    "Da": 0.06,
+    "Db": 0.04,
+    "Dc": 0.025,
+    "kf": 1.2,
+    "kr": 0.15,
+    "field": "mix"
+  }
+}

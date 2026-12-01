@@ -1,0 +1,14 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v8-maxwell3d",
+  "params": {
+    "n": 14,
+    "frequency": 0.8,
+    "epsilon": 2,
+    "angle": 45,
+    "phase": 90,
+    "loss": 0.8,
+    "field": "E"
+  }
+}

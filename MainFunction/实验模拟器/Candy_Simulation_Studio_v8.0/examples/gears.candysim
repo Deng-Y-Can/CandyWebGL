@@ -1,0 +1,12 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "gears",
+  "params": {
+    "type": "spur",
+    "teeth": 18,
+    "driven": 34,
+    "module": 0.12,
+    "rpm": 30
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v8-component-chain",
+  "params": {
+    "voltage": 12,
+    "R": 2
+  }
+}

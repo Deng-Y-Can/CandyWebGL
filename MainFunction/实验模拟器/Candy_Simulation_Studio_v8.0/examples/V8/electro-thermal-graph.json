@@ -1,0 +1,42 @@
+{
+  "nodes": [
+    {
+      "id": "supply",
+      "type": "actuator",
+      "params": {
+        "gain": 0,
+        "bias": 12
+      }
+    },
+    {
+      "id": "resistor",
+      "type": "resistor"
+    },
+    {
+      "id": "rod",
+      "type": "heat"
+    },
+    {
+      "id": "beam",
+      "type": "beam"
+    }
+  ],
+  "links": [
+    {
+      "from": "supply.voltage",
+      "to": "resistor.voltage"
+    },
+    {
+      "from": "resistor.heat",
+      "to": "rod.power"
+    },
+    {
+      "from": "rod.temperature",
+      "to": "resistor.temperature"
+    },
+    {
+      "from": "rod.temperature",
+      "to": "beam.temperature"
+    }
+  ]
+}

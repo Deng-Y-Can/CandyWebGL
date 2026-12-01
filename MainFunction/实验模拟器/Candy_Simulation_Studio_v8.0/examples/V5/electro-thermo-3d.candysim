@@ -1,0 +1,19 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "electro-thermo-3d",
+  "params": {
+    "voltage": 6,
+    "sigma": 20000,
+    "beta": 0.004,
+    "k": 12,
+    "rho": 1200,
+    "cp": 500,
+    "cooling": 100,
+    "alpha": 80,
+    "E": 2,
+    "n": 6,
+    "scale": 300,
+    "field": "temperature"
+  }
+}

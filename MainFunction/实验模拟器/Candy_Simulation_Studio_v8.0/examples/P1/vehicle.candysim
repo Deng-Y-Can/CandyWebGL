@@ -1,0 +1,17 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "vehicle",
+  "params": {
+    "control": "auto",
+    "mass": 1200,
+    "spring": 32000,
+    "damper": 3600,
+    "mu": 1,
+    "throttle": 0.55,
+    "brake": 0,
+    "steer": 8,
+    "differential": "lsd",
+    "road": "bumps"
+  }
+}

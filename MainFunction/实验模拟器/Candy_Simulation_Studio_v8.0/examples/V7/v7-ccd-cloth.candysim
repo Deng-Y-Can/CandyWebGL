@@ -1,0 +1,15 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "v7-ccd-cloth",
+  "params": {
+    "n": 5,
+    "velocity": 4,
+    "radius": 0.025,
+    "compliance": 5,
+    "iterations": 4,
+    "friction": 0.2,
+    "exclude": "oneRing",
+    "ccd": "on"
+  }
+}

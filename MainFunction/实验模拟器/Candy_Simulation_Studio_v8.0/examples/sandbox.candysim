@@ -1,0 +1,11 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "sandbox",
+  "params": {
+    "gravity": 9.81,
+    "bounce": 0.65,
+    "friction": 0.45,
+    "mass": 1
+  }
+}

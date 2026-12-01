@@ -1,0 +1,84 @@
+V8.0 最终验证记录
+Node v22.16.0
+
+完整自动化测试：
+  duration_ms: 24.84674
+  type: 'test'
+  ...
+1..238
+# tests 238
+# suites 0
+# pass 238
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28085.630118
+
+新增29项专项测试：
+ok 1 - V8 periodic Maxwell curl H divergence remains zero without damping
+ok 2 - V8 3D Maxwell plane wave travels with transverse fields and bounded energy
+ok 3 - V8 Maxwell six-field snapshot exact restart
+ok 4 - V8 normal-incidence Fresnel split power 4/96 percent
+ok 5 - V8 Brewster p polarization and total internal reflection phase
+ok 6 - V8 multi-branch sphere power ledger and cutoff budget
+ok 7 - V8 polarizer Malus law and quarter wave plate
+ok 8 - V8 grid neighbor counts agree with brute force and retained indices
+ok 9 - V8 dense neighbor overflow explicit and no self
+ok 10 - V8 sparse FEM CPU PCG matches original linear solve
+ok 11 - V8 graph units reject incompatible connections and duplicate inputs
+ok 12 - V8 graph coupling feedback and exact snapshot without replay
+ok 13 - V8 stateful component restart source
+ok 14 - V8 stateful component restart actuator
+ok 15 - V8 stateful component restart resistor
+ok 16 - V8 stateful component restart heat
+ok 17 - V8 stateful component restart reaction
+ok 18 - V8 stateful component restart beam
+ok 19 - V8 stateful component restart vehicle
+ok 20 - V8 stateful component restart robot
+ok 21 - V8 stateful component restart soft
+ok 22 - V8 stateful component restart fluid
+ok 23 - V8 stateful component restart em
+ok 24 - V8 stateful component restart optics
+ok 25 - V8 checkpoint chunk resume equals uninterrupted
+ok 26 - V8 real Node worker pool ordered independent checkpoint results
+ok 27 - V8 real Node parallel legacy experiment batch maintains ordering
+ok 28 - V8 triangular optical interface and spherical cap branch
+ok 29 - V8 interactive sandbox state preserves added rigid body, impulse and event history
+
+语法检查：全部 src JS 通过 node --check。
+
+浏览器操作验证（源码注入；真实 GPU adapter 不可用）：
+PORTAL: 55 experiments, 9 stations
+COMPONENT: add/apply, snapshot download/restore, batch complete
+COMPONENT WIDTH 800
+NEIGHBOR CPU {
+  "n": 500,
+  "mean": 0.02,
+  "max": 1,
+  "overflow": 0,
+  "backend": "CPU",
+  "ms": 2.200000000069849,
+  "countDiff": null
+}
+超容量点保留完整计数，索引列表截断；GPU原子插入顺序不确定。
+FEM CPU {
+  "backend": "CPU",
+  "dofs": 216,
+  "nonzeros": 5122,
+  "iterations": 123,
+  "residual": 0.00007879393571464921,
+  "converged": true,
+  "maxDisplacement": 0.0003113598616184649,
+  "rmsComparison": null,
+  "ms": 4.400000000023283
+}
+WEBGPU NEIGHBOR ATTEMPT 无可用 WebGPU adapter
+WEBGPU FEM ATTEMPT 无可用 WebGPU adapter
+LAB V8 scenes OK
+PAGE ERRORS []
+
+CPU空间邻居上限压测（本环境一次测试，非GPU性能）：
+{"n":262144,"mean":3.6513290405273438,"max":16,"overflow":0,"radius":0.015,"cap":16,"cpuMs":436.29720999999995}
+
+真实 WebGPU WGSL 编译/调度、真实 WebGL2 全管线、Rapier、Gmsh、OpenFOAM 未验收。

@@ -1,0 +1,614 @@
+
+> candy-webgl-simulation@3.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: sphere ray distance and outward normal, nearest sorted, masks and triggers
+ok 1 - sphere ray distance and outward normal, nearest sorted, masks and triggers
+  ---
+  duration_ms: 4.232176
+  type: 'test'
+  ...
+# Subtest: ray OBB in rotated local frame and inside-origin exit
+ok 2 - ray OBB in rotated local frame and inside-origin exit
+  ---
+  duration_ms: 0.760594
+  type: 'test'
+  ...
+# Subtest: sphere sweep accurate contact point and no expanded corner false positive
+ok 3 - sphere sweep accurate contact point and no expanded corner false positive
+  ---
+  duration_ms: 0.521515
+  type: 'test'
+  ...
+# Subtest: boxcast translation SAT hits stationary rotated box; sphere intentionally excluded
+ok 4 - boxcast translation SAT hits stationary rotated box; sphere intentionally excluded
+  ---
+  duration_ms: 1.011051
+  type: 'test'
+  ...
+# Subtest: overlap sphere and OBB respect mask
+ok 5 - overlap sphere and OBB respect mask
+  ---
+  duration_ms: 0.793443
+  type: 'test'
+  ...
+# Subtest: triangle mesh BVH ray and barycentric coordinates
+ok 6 - triangle mesh BVH ray and barycentric coordinates
+  ---
+  duration_ms: 1.053165
+  type: 'test'
+  ...
+# Subtest: OBB SAT overlap and separation
+ok 7 - OBB SAT overlap and separation
+  ---
+  duration_ms: 1.763032
+  type: 'test'
+  ...
+# Subtest: head-on equal mass elastic collision preserves momentum and kinetic energy
+ok 8 - head-on equal mass elastic collision preserves momentum and kinetic energy
+  ---
+  duration_ms: 9.922637
+  type: 'test'
+  ...
+# Subtest: trigger enter stay exit without physical impulse
+ok 9 - trigger enter stay exit without physical impulse
+  ---
+  duration_ms: 11.818799
+  type: 'test'
+  ...
+# Subtest: CCD sphere does not cross thin static wall in one step
+ok 10 - CCD sphere does not cross thin static wall in one step
+  ---
+  duration_ms: 1.099814
+  type: 'test'
+  ...
+# Subtest: fixed clock single and pause, independent render frame grouping
+ok 11 - fixed clock single and pause, independent render frame grouping
+  ---
+  duration_ms: 0.707164
+  type: 'test'
+  ...
+# Subtest: Snell, reflection, Fresnel and total internal reflection
+ok 12 - Snell, reflection, Fresnel and total internal reflection
+  ---
+  duration_ms: 0.29275
+  type: 'test'
+  ...
+# Subtest: gear ratio, rack velocity and Willis relation
+ok 13 - gear ratio, rack velocity and Willis relation
+  ---
+  duration_ms: 0.214813
+  type: 'test'
+  ...
+# Subtest: reaction conserves A+C and B+C; no negative concentrations
+ok 14 - reaction conserves A+C and B+C; no negative concentrations
+  ---
+  duration_ms: 0.582977
+  type: 'test'
+  ...
+# Subtest: heat diffusion stable boundary and max principle
+ok 15 - heat diffusion stable boundary and max principle
+  ---
+  duration_ms: 0.619302
+  type: 'test'
+  ...
+# Subtest: RC analytic one time constant
+ok 16 - RC analytic one time constant
+  ---
+  duration_ms: 0.142264
+  type: 'test'
+  ...
+# Subtest: Torricelli height never negative; strong acid/base equivalence pH 7
+ok 17 - Torricelli height never negative; strong acid/base equivalence pH 7
+  ---
+  duration_ms: 0.183456
+  type: 'test'
+  ...
+# Subtest: configuration roundtrip and CSV escape
+ok 18 - configuration roundtrip and CSV escape
+  ---
+  duration_ms: 0.657589
+  type: 'test'
+  ...
+# Subtest: experiment runtime: sandbox
+ok 19 - experiment runtime: sandbox
+  ---
+  duration_ms: 16.092077
+  type: 'test'
+  ...
+# Subtest: experiment runtime: impact
+ok 20 - experiment runtime: impact
+  ---
+  duration_ms: 132.130942
+  type: 'test'
+  ...
+# Subtest: experiment runtime: stack
+ok 21 - experiment runtime: stack
+  ---
+  duration_ms: 2649.235607
+  type: 'test'
+  ...
+# Subtest: experiment runtime: pendulum
+ok 22 - experiment runtime: pendulum
+  ---
+  duration_ms: 10.475089
+  type: 'test'
+  ...
+# Subtest: experiment runtime: spring
+ok 23 - experiment runtime: spring
+  ---
+  duration_ms: 5.637355
+  type: 'test'
+  ...
+# Subtest: experiment runtime: projectile
+ok 24 - experiment runtime: projectile
+  ---
+  duration_ms: 5.243914
+  type: 'test'
+  ...
+# Subtest: experiment runtime: gears
+ok 25 - experiment runtime: gears
+  ---
+  duration_ms: 12.049133
+  type: 'test'
+  ...
+# Subtest: experiment runtime: optics
+ok 26 - experiment runtime: optics
+  ---
+  duration_ms: 0.334782
+  type: 'test'
+  ...
+# Subtest: experiment runtime: queries
+ok 27 - experiment runtime: queries
+  ---
+  duration_ms: 0.897578
+  type: 'test'
+  ...
+# Subtest: experiment runtime: heat
+ok 28 - experiment runtime: heat
+  ---
+  duration_ms: 1.593262
+  type: 'test'
+  ...
+# Subtest: experiment runtime: reaction
+ok 29 - experiment runtime: reaction
+  ---
+  duration_ms: 1.128805
+  type: 'test'
+  ...
+# Subtest: experiment runtime: titration
+ok 30 - experiment runtime: titration
+  ---
+  duration_ms: 0.288893
+  type: 'test'
+  ...
+# Subtest: experiment runtime: fluid
+ok 31 - experiment runtime: fluid
+  ---
+  duration_ms: 0.32627
+  type: 'test'
+  ...
+# Subtest: experiment runtime: rc
+ok 32 - experiment runtime: rc
+  ---
+  duration_ms: 0.310767
+  type: 'test'
+  ...
+# Subtest: experiment runtime: crank
+ok 33 - experiment runtime: crank
+  ---
+  duration_ms: 0.304667
+  type: 'test'
+  ...
+# Subtest: experiment runtime: trigger
+ok 34 - experiment runtime: trigger
+  ---
+  duration_ms: 7.863447
+  type: 'test'
+  ...
+# Subtest: experiment runtime: lidar
+ok 35 - experiment runtime: lidar
+  ---
+  duration_ms: 2.287014
+  type: 'test'
+  ...
+# Subtest: experiment runtime: vehicle
+ok 36 - experiment runtime: vehicle
+  ---
+  duration_ms: 10.943692
+  type: 'test'
+  ...
+# Subtest: experiment runtime: robot-arm
+ok 37 - experiment runtime: robot-arm
+  ---
+  duration_ms: 4.253016
+  type: 'test'
+  ...
+# Subtest: experiment runtime: soft-cloth
+ok 38 - experiment runtime: soft-cloth
+  ---
+  duration_ms: 2326.075717
+  type: 'test'
+  ...
+# Subtest: experiment runtime: soft-rope
+ok 39 - experiment runtime: soft-rope
+  ---
+  duration_ms: 175.930934
+  type: 'test'
+  ...
+# Subtest: experiment runtime: soft-block
+ok 40 - experiment runtime: soft-block
+  ---
+  duration_ms: 2699.650208
+  type: 'test'
+  ...
+# Subtest: experiment runtime: sph
+ok 41 - experiment runtime: sph
+  ---
+  duration_ms: 678.363182
+  type: 'test'
+  ...
+# Subtest: experiment runtime: sph-3d
+ok 42 - experiment runtime: sph-3d
+  ---
+  duration_ms: 1199.886839
+  type: 'test'
+  ...
+# Subtest: experiment runtime: shallow-water
+ok 43 - experiment runtime: shallow-water
+  ---
+  duration_ms: 849.68156
+  type: 'test'
+  ...
+# Subtest: experiment runtime: multi-lens
+ok 44 - experiment runtime: multi-lens
+  ---
+  duration_ms: 3.78749
+  type: 'test'
+  ...
+# Subtest: experiment runtime: prism-spectrum
+ok 45 - experiment runtime: prism-spectrum
+  ---
+  duration_ms: 1.920235
+  type: 'test'
+  ...
+# Subtest: experiment runtime: em-fields
+ok 46 - experiment runtime: em-fields
+  ---
+  duration_ms: 2.74895
+  type: 'test'
+  ...
+# Subtest: experiment runtime: charged-particle
+ok 47 - experiment runtime: charged-particle
+  ---
+  duration_ms: 1.639573
+  type: 'test'
+  ...
+# Subtest: experiment runtime: reaction-network
+ok 48 - experiment runtime: reaction-network
+  ---
+  duration_ms: 2.913837
+  type: 'test'
+  ...
+# Subtest: experiment runtime: reaction-diffusion
+ok 49 - experiment runtime: reaction-diffusion
+  ---
+  duration_ms: 103.284148
+  type: 'test'
+  ...
+# Subtest: gear geometry spur
+ok 50 - gear geometry spur
+  ---
+  duration_ms: 6.924833
+  type: 'test'
+  ...
+# Subtest: gear geometry helical
+ok 51 - gear geometry helical
+  ---
+  duration_ms: 38.39995
+  type: 'test'
+  ...
+# Subtest: gear geometry bevel
+ok 52 - gear geometry bevel
+  ---
+  duration_ms: 8.784246
+  type: 'test'
+  ...
+# Subtest: gear geometry worm
+ok 53 - gear geometry worm
+  ---
+  duration_ms: 8.728053
+  type: 'test'
+  ...
+# Subtest: gear geometry internal
+ok 54 - gear geometry internal
+  ---
+  duration_ms: 2.746676
+  type: 'test'
+  ...
+# Subtest: gear geometry rack
+ok 55 - gear geometry rack
+  ---
+  duration_ms: 2.235268
+  type: 'test'
+  ...
+# Subtest: gear geometry planet
+ok 56 - gear geometry planet
+  ---
+  duration_ms: 3.904186
+  type: 'test'
+  ...
+# Subtest: capsule overlap and swept segment against sphere and rotated OBB
+ok 57 - capsule overlap and swept segment against sphere and rotated OBB
+  ---
+  duration_ms: 1.06493
+  type: 'test'
+  ...
+# Subtest: GJK exact gap, closest witness points, translation invariance
+ok 58 - GJK exact gap, closest witness points, translation invariance
+  ---
+  duration_ms: 2.277926
+  type: 'test'
+  ...
+# Subtest: GJK rotated OBB separation and EPA overlap
+ok 59 - GJK rotated OBB separation and EPA overlap
+  ---
+  duration_ms: 45.417435
+  type: 'test'
+  ...
+# Subtest: arbitrary tetrahedron support and sphere clearance
+ok 60 - arbitrary tetrahedron support and sphere clearance
+  ---
+  duration_ms: 0.610468
+  type: 'test'
+  ...
+# Subtest: EPA box and sphere penetration
+ok 61 - EPA box and sphere penetration
+  ---
+  duration_ms: 144.496037
+  type: 'test'
+  ...
+# Subtest: convex cast relative velocity dynamic crossing and miss
+ok 62 - convex cast relative velocity dynamic crossing and miss
+  ---
+  duration_ms: 78.388097
+  type: 'test'
+  ...
+# Subtest: convex scene cast filters triggers and sorts hits
+ok 63 - convex scene cast filters triggers and sorts hits
+  ---
+  duration_ms: 133.153055
+  type: 'test'
+  ...
+# Subtest: OBB face clipping yields four points for crossing thin boxes
+ok 64 - OBB face clipping yields four points for crossing thin boxes
+  ---
+  duration_ms: 1.451253
+  type: 'test'
+  ...
+# Subtest: scene hierarchy preserves world pose, rejects cycle, undo and roundtrip
+ok 65 - scene hierarchy preserves world pose, rejects cycle, undo and roundtrip
+  ---
+  duration_ms: 2.577792
+  type: 'test'
+  ...
+# Subtest: scene validates malformed mesh/invalid parent
+ok 66 - scene validates malformed mesh/invalid parent
+  ---
+  duration_ms: 0.847775
+  type: 'test'
+  ...
+# Subtest: assembly clearance and sampled motion envelope
+ok 67 - assembly clearance and sampled motion envelope
+  ---
+  duration_ms: 1.911676
+  type: 'test'
+  ...
+# Subtest: legacy hinge projected anchor and velocity motor
+ok 68 - legacy hinge projected anchor and velocity motor
+  ---
+  duration_ms: 20.348129
+  type: 'test'
+  ...
+# Subtest: offline character grounds, climbs 0.3m step, jumps
+ok 69 - offline character grounds, climbs 0.3m step, jumps
+  ---
+  duration_ms: 18.591216
+  type: 'test'
+  ...
+# Subtest: OBJ negative indices, original dimensions and centering without scaling
+ok 70 - OBJ negative indices, original dimensions and centering without scaling
+  ---
+  duration_ms: 3.116679
+  type: 'test'
+  ...
+# Subtest: PLY binary face texcoord skipped correctly true
+ok 71 - PLY binary face texcoord skipped correctly true
+  ---
+  duration_ms: 1.049659
+  type: 'test'
+  ...
+# Subtest: PLY binary face texcoord skipped correctly false
+ok 72 - PLY binary face texcoord skipped correctly false
+  ---
+  duration_ms: 0.428835
+  type: 'test'
+  ...
+# Subtest: PLY ascii point cloud keeps points rather than fabricated faces
+ok 73 - PLY ascii point cloud keeps points rather than fabricated faces
+  ---
+  duration_ms: 0.461154
+  type: 'test'
+  ...
+# Subtest: STL ASCII and binary geometry
+ok 74 - STL ASCII and binary geometry
+  ---
+  duration_ms: 1.348809
+  type: 'test'
+  ...
+# Subtest: glTF external resource and node transform
+ok 75 - glTF external resource and node transform
+  ---
+  duration_ms: 3.08465
+  type: 'test'
+  ...
+# Subtest: mesh picker uses actual world transform and triangle distances
+ok 76 - mesh picker uses actual world transform and triangle distances
+  ---
+  duration_ms: 1.882652
+  type: 'test'
+  ...
+# Subtest: Gizmo closest ray axis and translation
+ok 77 - Gizmo closest ray axis and translation
+  ---
+  duration_ms: 0.263957
+  type: 'test'
+  ...
+# Subtest: triangle surface gap finds interior and edge crossing
+ok 78 - triangle surface gap finds interior and edge crossing
+  ---
+  duration_ms: 0.933744
+  type: 'test'
+  ...
+# Subtest: dual BVH mesh clearance preserves exact visual shapes versus proxy
+ok 79 - dual BVH mesh clearance preserves exact visual shapes versus proxy
+  ---
+  duration_ms: 6.081758
+  type: 'test'
+  ...
+# Subtest: vehicle static suspension balances gravity at all four wheels
+ok 80 - vehicle static suspension balances gravity at all four wheels
+  ---
+  duration_ms: 24.777372
+  type: 'test'
+  ...
+# Subtest: vehicle accelerates then brakes; tire forces bounded by combined friction
+ok 81 - vehicle accelerates then brakes; tire forces bounded by combined friction
+  ---
+  duration_ms: 34.400218
+  type: 'test'
+  ...
+# Subtest: vehicle steering and split friction; LSD reduces wheel speed disparity
+ok 82 - vehicle steering and split friction; LSD reduces wheel speed disparity
+  ---
+  duration_ms: 84.45287
+  type: 'test'
+  ...
+# Subtest: vehicle manual controls cause motion only while driving keys held
+ok 83 - vehicle manual controls cause motion only while driving keys held
+  ---
+  duration_ms: 31.292602
+  type: 'test'
+  ...
+# Subtest: robot inverse kinematics reconstructs targets in both elbow branches
+ok 84 - robot inverse kinematics reconstructs targets in both elbow branches
+  ---
+  duration_ms: 0.703749
+  type: 'test'
+  ...
+# Subtest: RRT plans around actual arm obstacle; every edge validated and default reaches target
+ok 85 - RRT plans around actual arm obstacle; every edge validated and default reaches target
+  ---
+  duration_ms: 15.206305
+  type: 'test'
+  ...
+# Subtest: RRT rejects invalid goals without unsafe fallback
+ok 86 - RRT rejects invalid goals without unsafe fallback
+  ---
+  duration_ms: 0.278929
+  type: 'test'
+  ...
+# Subtest: XPBD pinned link convergence and nonnegative collision height
+ok 87 - XPBD pinned link convergence and nonnegative collision height
+  ---
+  duration_ms: 11.71308
+  type: 'test'
+  ...
+# Subtest: cloth, rope and tetrahedral soft volume preserve finite geometry
+ok 88 - cloth, rope and tetrahedral soft volume preserve finite geometry
+  ---
+  duration_ms: 839.732068
+  type: 'test'
+  ...
+# Subtest: SPH 2D and 3D maintain bounded particles and fixed mass
+ok 89 - SPH 2D and 3D maintain bounded particles and fixed mass
+  ---
+  duration_ms: 235.328044
+  type: 'test'
+  ...
+# Subtest: 2D shallow-water lake at rest unchanged and mass conservative
+ok 90 - 2D shallow-water lake at rest unchanged and mass conservative
+  ---
+  duration_ms: 43.859127
+  type: 'test'
+  ...
+# Subtest: shallow-water radial wave preserves mass, positivity, 2D symmetry
+ok 91 - shallow-water radial wave preserves mass, positivity, 2D symmetry
+  ---
+  duration_ms: 217.942747
+  type: 'test'
+  ...
+# Subtest: spherical optical surface exact intersection and aperture rejection
+ok 92 - spherical optical surface exact intersection and aperture rejection
+  ---
+  duration_ms: 0.517699
+  type: 'test'
+  ...
+# Subtest: biconvex lens converges off-axis parallel ray, blue refracts more
+ok 93 - biconvex lens converges off-axis parallel ray, blue refracts more
+  ---
+  duration_ms: 0.328725
+  type: 'test'
+  ...
+# Subtest: prism spectral dispersion, zero dispersion control and miss
+ok 94 - prism spectral dispersion, zero dispersion control and miss
+  ---
+  duration_ms: 1.268058
+  type: 'test'
+  ...
+# Subtest: Coulomb field inverse square and Biot-Savart loop center analytic field
+ok 95 - Coulomb field inverse square and Biot-Savart loop center analytic field
+  ---
+  duration_ms: 0.362024
+  type: 'test'
+  ...
+# Subtest: Boris magnetic rotation preserves speed and electric-only acceleration
+ok 96 - Boris magnetic rotation preserves speed and electric-only acceleration
+  ---
+  duration_ms: 9.816446
+  type: 'test'
+  ...
+# Subtest: multi-reaction network reaches equilibrium with both stoichiometric invariants
+ok 97 - multi-reaction network reaches equilibrium with both stoichiometric invariants
+  ---
+  duration_ms: 11.313429
+  type: 'test'
+  ...
+# Subtest: reaction network positivity under fast reaction and invalid coefficients
+ok 98 - reaction network positivity under fast reaction and invalid coefficients
+  ---
+  duration_ms: 0.434955
+  type: 'test'
+  ...
+# Subtest: closed reaction diffusion conserves A+C and B+C with different diffusivities
+ok 99 - closed reaction diffusion conserves A+C and B+C with different diffusivities
+  ---
+  duration_ms: 35.912953
+  type: 'test'
+  ...
+# Subtest: dynamic point and triangle frame data format and exact vertices
+ok 100 - dynamic point and triangle frame data format and exact vertices
+  ---
+  duration_ms: 0.49162
+  type: 'test'
+  ...
+1..100
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11152.166545

@@ -1,0 +1,10 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "reaction",
+  "params": {
+    "A": 1.5,
+    "B": 1,
+    "k": 0.5
+  }
+}

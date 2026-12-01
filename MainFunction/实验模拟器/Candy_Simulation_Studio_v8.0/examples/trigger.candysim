@@ -1,0 +1,9 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "trigger",
+  "params": {
+    "speed": 60,
+    "ccd": "on"
+  }
+}

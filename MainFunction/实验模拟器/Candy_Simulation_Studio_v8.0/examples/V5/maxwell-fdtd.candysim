@@ -1,0 +1,16 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "maxwell-fdtd",
+  "params": {
+    "n": 72,
+    "freq": 1.5,
+    "amplitude": 1,
+    "eps": 2.25,
+    "loss": 3,
+    "gap": 3,
+    "separation": 14,
+    "geometry": "dielectric",
+    "field": "E"
+  }
+}

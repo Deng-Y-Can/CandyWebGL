@@ -1,0 +1,14 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "particle-piston-3d",
+  "params": {
+    "nx": 10,
+    "ny": 6,
+    "nz": 5,
+    "mass": 25,
+    "spring": 500,
+    "damping": 20,
+    "velocity": 3
+  }
+}

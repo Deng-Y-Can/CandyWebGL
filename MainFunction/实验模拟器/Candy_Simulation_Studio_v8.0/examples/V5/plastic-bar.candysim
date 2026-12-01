@@ -1,0 +1,13 @@
+{
+  "format": "CandySim",
+  "version": 1,
+  "experiment": "plastic-bar",
+  "params": {
+    "E": 2,
+    "yield": 20,
+    "H": 100,
+    "strain": 3,
+    "frequency": 0.5,
+    "area": 0.01
+  }
+}

@@ -1,0 +1,1 @@
+import {parentPort} from 'node:worker_threads';import {checkpointTask} from '../src/workflow/checkpoint.js';parentPort.on('message',d=>{try{parentPort.postMessage({result:checkpointTask(d)});}catch(e){parentPort.postMessage({error:e.message});}});

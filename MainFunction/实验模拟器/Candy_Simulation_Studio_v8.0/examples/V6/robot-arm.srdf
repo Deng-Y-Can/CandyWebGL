@@ -1,0 +1,1 @@
+<robot name="Candy_RRP"><disable_collisions link1="base" link2="arm1" reason="Adjacent"/><disable_collisions link1="arm1" link2="arm2" reason="Adjacent"/><disable_collisions link1="arm2" link2="tool" reason="Adjacent"/></robot>
