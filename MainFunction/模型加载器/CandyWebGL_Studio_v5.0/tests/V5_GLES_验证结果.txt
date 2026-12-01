@@ -1,0 +1,4 @@
+GL OpenGL ES 3.2 Mesa 25.0.7-2
+Model and post-process GLSL: compile/link passed
+GPU ray-marching center RGBA: [255, 92, 0, 255]
+GPU skin transform feedback: [0.44999998807907104, 0.30000001192092896, 0.4000000059604645]

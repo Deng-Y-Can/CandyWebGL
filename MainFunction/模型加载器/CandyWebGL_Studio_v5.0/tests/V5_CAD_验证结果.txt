@@ -1,0 +1,2 @@
+STEP B-Rep sphere: 3536 triangles
+IGES curved sphere: 1324 triangles

@@ -1,0 +1,4 @@
+newmtl Checker
+Kd 1 1 1
+Ns 24
+map_Kd textures/checker.png

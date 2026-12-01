@@ -1,0 +1,225 @@
+Candy WebGL Studio V2.0 测试记录
+JS 模块语法检查通过；35 项自动测试：
+TAP version 13
+# Subtest: PLY exact user header LE face-corner UV + seam + texture
+ok 1 - PLY exact user header LE face-corner UV + seam + texture
+  ---
+  duration_ms: 14.689549
+  type: 'test'
+  ...
+# Subtest: PLY exact user header BE face-corner UV + seam + texture
+ok 2 - PLY exact user header BE face-corner UV + seam + texture
+  ---
+  duration_ms: 1.731408
+  type: 'test'
+  ...
+# Subtest: PLY face UV ASCII polygon, unknown element/property, texture index, two materials
+ok 3 - PLY face UV ASCII polygon, unknown element/property, texture index, two materials
+  ---
+  duration_ms: 2.288784
+  type: 'test'
+  ...
+# Subtest: PLY per-vertex UV and same-name fallback; missing file warning
+ok 4 - PLY per-vertex UV and same-name fallback; missing file warning
+  ---
+  duration_ms: 2.013724
+  type: 'test'
+  ...
+# Subtest: PLY malformed UV list and truncated data rejected
+ok 5 - PLY malformed UV list and truncated data rejected
+  ---
+  duration_ms: 1.311441
+  type: 'test'
+  ...
+# Subtest: OBJ negative indices / vertex colors / line and point
+ok 6 - OBJ negative indices / vertex colors / line and point
+  ---
+  duration_ms: 6.808743
+  type: 'test'
+  ...
+# Subtest: FBX ASCII two objects and material/texture connections
+ok 7 - FBX ASCII two objects and material/texture connections
+  ---
+  duration_ms: 8.83807
+  type: 'test'
+  ...
+# Subtest: PCD long RGB names, normals, intensity
+ok 8 - PCD long RGB names, normals, intensity
+  ---
+  duration_ms: 4.78924
+  type: 'test'
+  ...
+# Subtest: PTS count and intensity RGB
+ok 9 - PTS count and intensity RGB
+  ---
+  duration_ms: 4.963016
+  type: 'test'
+  ...
+# Subtest: PTX organized scan local-to-world
+ok 10 - PTX organized scan local-to-world
+  ---
+  duration_ms: 5.583339
+  type: 'test'
+  ...
+# Subtest: OFF COFF quads and color
+ok 11 - OFF COFF quads and color
+  ---
+  duration_ms: 2.33008
+  type: 'test'
+  ...
+# Subtest: LAS 1.4 format 7 RGB / classification / intensity / offset
+ok 12 - LAS 1.4 format 7 RGB / classification / intensity / offset
+  ---
+  duration_ms: 2.230463
+  type: 'test'
+  ...
+# Subtest: DXF 3DFACE, LINE, POINT
+ok 13 - DXF 3DFACE, LINE, POINT
+  ---
+  duration_ms: 2.479379
+  type: 'test'
+  ...
+# Subtest: VTK legacy ASCII polydata + scalar
+ok 14 - VTK legacy ASCII polydata + scalar
+  ---
+  duration_ms: 4.562176
+  type: 'test'
+  ...
+# Subtest: 3DS static mesh chunks
+ok 15 - 3DS static mesh chunks
+  ---
+  duration_ms: 3.4574
+  type: 'test'
+  ...
+# Subtest: glTF line loop, unlit and UV transform
+ok 16 - glTF line loop, unlit and UV transform
+  ---
+  duration_ms: 8.866332
+  type: 'test'
+  ...
+# Subtest: geometry area/volume, section, negative scale, accelerated ray
+ok 17 - geometry area/volume, section, negative scale, accelerated ray
+  ---
+  duration_ms: 3.533081
+  type: 'test'
+  ...
+# Subtest: additional measurements point-line plane slope delta
+ok 18 - additional measurements point-line plane slope delta
+  ---
+  duration_ms: 0.54299
+  type: 'test'
+  ...
+# Subtest: TGA raw and RLE orientation
+ok 19 - TGA raw and RLE orientation
+  ---
+  duration_ms: 5.390095
+  type: 'test'
+  ...
+# Subtest: STL Magics object color and face color
+ok 20 - STL Magics object color and face color
+  ---
+  duration_ms: 3.785703
+  type: 'test'
+  ...
+# Subtest: USDA face varying UV
+ok 21 - USDA face varying UV
+  ---
+  duration_ms: 7.350991
+  type: 'test'
+  ...
+# Subtest: folder exact resolution and ambiguous names
+ok 22 - folder exact resolution and ambiguous names
+  ---
+  duration_ms: 2.453722
+  type: 'test'
+  ...
+# Subtest: OBJ/MTL relative texture binding
+ok 23 - OBJ/MTL relative texture binding
+  ---
+  duration_ms: 12.722709
+  type: 'test'
+  ...
+# Subtest: PLY ASCII point colors
+ok 24 - PLY ASCII point colors
+  ---
+  duration_ms: 6.379901
+  type: 'test'
+  ...
+# Subtest: STL ASCII triangles
+ok 25 - STL ASCII triangles
+  ---
+  duration_ms: 6.509702
+  type: 'test'
+  ...
+# Subtest: PCD RGB ASCII
+ok 26 - PCD RGB ASCII
+  ---
+  duration_ms: 6.167419
+  type: 'test'
+  ...
+# Subtest: XYZ RGB
+ok 27 - XYZ RGB
+  ---
+  duration_ms: 2.693925
+  type: 'test'
+  ...
+# Subtest: glTF local binary and image binding
+ok 28 - glTF local binary and image binding
+  ---
+  duration_ms: 12.752382
+  type: 'test'
+  ...
+# Subtest: USDA basic mesh
+ok 29 - USDA basic mesh
+  ---
+  duration_ms: 6.742777
+  type: 'test'
+  ...
+# Subtest: measure distance angle circle area and ray
+ok 30 - measure distance angle circle area and ray
+  ---
+  duration_ms: 1.725249
+  type: 'test'
+  ...
+# Subtest: primitive dimensions and perspective/ortho fit
+ok 31 - primitive dimensions and perspective/ortho fit
+  ---
+  duration_ms: 12.62891
+  type: 'test'
+  ...
+# Subtest: PCD binary and LZF compressed
+ok 32 - PCD binary and LZF compressed
+  ---
+  duration_ms: 1.780361
+  type: 'test'
+  ...
+# Subtest: PLY binary little and big endian
+ok 33 - PLY binary little and big endian
+  ---
+  duration_ms: 0.876661
+  type: 'test'
+  ...
+# Subtest: STL binary
+ok 34 - STL binary
+  ---
+  duration_ms: 0.649296
+  type: 'test'
+  ...
+# Subtest: FBX ASCII basic triangle
+ok 35 - FBX ASCII basic triangle
+  ---
+  duration_ms: 16.125539
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 216.918304
+
+同规格合成 PLY 压测：1556322 顶点、3111358 面，130.57 MiB；解析 6.34 秒，主要输出数组 83.10 MiB；无 UV 接缝，图片仅为资源关联占位。
+OpenGL ES 3.2 Mesa 着色器编译链接通过。受限浏览器 Blob 加载真实小型 PLY+PNG、拾取、正交、剖面、视点通过；普通 HTTP 浏览器及 Worker 路径未验证。

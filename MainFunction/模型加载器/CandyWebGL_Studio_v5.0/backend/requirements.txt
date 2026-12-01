@@ -1,0 +1,3 @@
+cadquery==2.8.0
+# Optional IFC engine; install separately if you need IFC entity tessellation.
+# ifcopenshell

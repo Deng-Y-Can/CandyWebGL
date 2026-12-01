@@ -1,0 +1,3 @@
+import {mat4,mat3,bounds,corners,transform,mergeBounds} from '../core/math.js';
+export function skinPalette(a,world){const matrices=a.skin?a.skin.joints.map((j,i)=>mat4.mul(mat4.create(),world[j],a.skin.inverse.subarray(16*i,16*i+16))):[world[a.node]],pixels=new Float32Array(matrices.length*32);for(const [i,m] of matrices.entries()){pixels.set(m,32*i);const n=mat3.normalFromMat4(mat3.create(),m)||mat3.create();for(let j=0;j<3;j++)pixels.set(n.subarray(j*3,j*3+3),32*i+16+j*4);}return {pixels,matrices};}
+export function skinBounds(bindBounds,matrices){const c=corners(bindBounds);return mergeBounds([bindBounds,...matrices.map(m=>bounds(new Float32Array(c.flatMap(p=>transform(m,p).slice(0,3)))))]);}
