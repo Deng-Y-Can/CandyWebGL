@@ -1,0 +1,73 @@
+Round 16 final regression
+v22.16.0
+All JavaScript syntax checks PASS
+=== tests/core.test.js ===
+PASS: expression parser, rectangular and concave extrusion, convex chamfer, mesh manifold/winding and invalid input.
+=== tests/round02.test.js ===
+PASS: Round02 parameters, numeric analysis, arc, trim, offset, mirror, rotation and extrusion of mirrored profiles.
+=== tests/round03.test.js ===
+PASS: Round03 line constraints, snap features, spring forces, network validation, fixed anchors, floor and deletion.
+=== tests/round04.test.js ===
+PASS: R04 closed oriented revolve/sweep/Boolean meshes and volumes; disk collision, friction/spin, fixed obstacles, pulley, crank kinematics.
+=== tests/round05.test.js ===
+PASS R05: holes, single-edge chamfer/fillet, loft and Bezier mesh volume/winding, bounds/surface, MNA DC/RC, optics and flow
+=== tests/round06.test.js ===
+PASS R06: sphere/box collision, gravity/ground, spring/rod, linked profiles and downstream validation, assembly transforms/cycle check, face area/ray/clip
+=== tests/round07.test.js ===
+PASS R07: OBB SAT, principal/world inertia, torque and angular momentum, sphere collision, hinge anchor dynamics, gear ratio, rotated mesh CSG volume/closedness, OBJ/STL round-trip
+=== tests/round08.test.js ===
+PASS R08: quaternion normalization, swept sphere, four ground points, driven hinge, gear coupling, mesh repair, normalized Boolean, workplane, directed sketch constraints, feature rebuild, assembly propagation, replay validation, comparison
+PASS R08: chained Boolean dependencies, source updates, cycle rejection, resource validation, GPU buffer reuse (mock GL)
+=== tests/round09.test.js ===
+warm contacts { warmHits: 4, manifolds: 1, normalForce: 9.809591258515507 } [ 3.6630729081584594e-8, 4.0107686883445904e-8, 0.4994771240940513 ] [ 2.8749867352247105e-10, 3.890491996486403e-10, 0 ]
+rotated box sweep 0.0004376548096702755 [ -5.20055075208347, 5.412721260684679, 3 ] [ 5.20055075208347, -5.412721260684679, 3 ]
+PID slider 0.5090047121977479
+PASS R09: topology, BVH, interference, constraints, arc/spline, following sweep, parameterized feature stack, prefab, events
+PASS R09: AABB tree candidates, rotational sweep prediction 0.2721851002188435
+PASS R09: instancing cache reuse and extension fallback (mock GL)
+PASS R09: page store memory fallback
+=== tests/round10.test.js ===
+PASS convex EPA, edge clipping, warm contacts
+PASS closed three-rod loop
+PASS motor gear and load
+PASS constraints/rank/conflicts, indexed mesh, compound profiles, history cursor
+PASS binary page lossless float64 roundtrip, rules, analysis
+PASS view culling
+=== tests/round11.test.js ===
+PASS R11 mass, decomposition, analytic boundary, transactions, dependencies, GJK response, FFT, events, LOD
+PASS dense closed rod system and through-hole loft
+=== tests/round12.test.js ===
+custom CCD 0.01999999487421875 [ -0.9999002135742187, 1.1102230246251565e-16, 5 ] [ 0, 0, 0 ]
+PASS R12 orthogonal partition, B-rep validation/mapping, NURBS, analytic intersections, multi-corner, directional cut, unequal loft, sweep audit, convex CCD, coupled joints, transaction chain
+PASS R12 planar clipping/sewing, composite density, isolated sleep/wake, momentum conservation
+PASS rotational convex sweep TOI 0.22066050827421374
+=== tests/round13.test.js ===
+PASS R13 parametric profile, transaction, open primitives, extension, snap candidates, mechanism templates, drawing
+PASS R13 assembly component remap and positional constraint
+=== tests/round14.test.js ===
+Round 14 numerical, soft body, fluid, AC, optics, PID, PSD and render geometry passed
+=== tests/round15.test.js ===
+Round15 shared transactions, dependency propagation, physics geometry, migration, units and mesh exchange OK
+=== tests/round16.test.js ===
+PASS R16 cached validation, rollback and isolation, STL/DXF, compact motion and bounded GPU cache (mock)
+PASS R16 legacy CAD and mesh snapshot migration with exact source preservation
+=== tests/worker10.test.js ===
+PASS independent worker thread: simulation page transfer and mesh boolean
+=== tests/worker11.test.js ===
+PASS R11 actual Node worker: continuous state, page flush, geometry revision response 4
+=== tests/worker12.test.js ===
+PASS R12 actual Node worker: continuous state, page flush, geometry revision response 4
+=== tests/worker13.test.js ===
+PASS R13 actual Node worker: continuous state, page flush, geometry revision response 4
+=== tests/worker16.test.js ===
+PASS R16 actual Node worker: compact transferred state, page flush, geometry revision response 4
+=== Chromium srcdoc project UI ===
+title Candy Web Studio V1.0 status 统一项目就绪 / Ready
+science 参数已应用。 WebGL 不可用；数值与图表仍可运行。
+storage IndexedDB 不可用：请手动导出项目
+errors []
+PASS srcdoc same-origin editors, project undo/redo, linked mesh -> rigid body, save/reopen
+=== Chromium diagnostic UI ===
+environment {'webgl1': {'ok': False, 'error': '上下文不可用'}, 'webgl2': {'ok': False, 'error': '上下文不可用'}, 'indexedDB': {'ok': False, 'error': "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."}, 'worker': {'ok': False, 'error': "Failed to construct 'Worker': 'assets/worker16.js' is not a valid URL."}, 'protocol': 'about:'}
+gpu {'ok': False, 'error': 'WebGL 不可用'}
+PASS diagnostic DOM, CPU benchmarks, honest capability results

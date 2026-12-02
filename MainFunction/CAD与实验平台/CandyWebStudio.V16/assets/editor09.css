@@ -1,0 +1,2 @@
+/* R09 panels retain R08 dock/float; multiline diagnostics must wrap long IDs. */
+#topoInfo09,#solverStats09,#varsInfo09,#prefabInfo09{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto} .r7toolbar{flex-wrap:wrap} .r08text{font-family:Consolas,monospace} #page09,#curveId09{width:100%} .dock08float{min-width:180px;min-height:90px}

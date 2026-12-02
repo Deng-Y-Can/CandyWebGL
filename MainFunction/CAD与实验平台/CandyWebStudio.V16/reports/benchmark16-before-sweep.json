@@ -1,0 +1,104 @@
+{
+  "runtime": "v22.16.0",
+  "platform": "linux",
+  "architecture": "x64",
+  "broadphase": [
+    {
+      "n": 100,
+      "pairs": 20,
+      "broadphaseMs": 3.574,
+      "bruteMs": 2.422,
+      "match": true
+    },
+    {
+      "n": 500,
+      "pairs": 100,
+      "broadphaseMs": 6.996,
+      "bruteMs": 0.88,
+      "match": true
+    },
+    {
+      "n": 1000,
+      "pairs": 200,
+      "broadphaseMs": 13.816,
+      "bruteMs": 3.175,
+      "match": true
+    }
+  ],
+  "simulation": [
+    {
+      "bodies": 16,
+      "seconds": 2,
+      "steps": 960,
+      "ms": 462.248,
+      "maxFloorError": 0.0005229266826923262,
+      "finite": true,
+      "sleeping": 16
+    },
+    {
+      "bodies": 64,
+      "seconds": 2,
+      "steps": 960,
+      "ms": 1583.62,
+      "maxFloorError": 0.0005229266826923262,
+      "finite": true,
+      "sleeping": 64
+    },
+    {
+      "bodies": 1,
+      "seconds": 600,
+      "steps": 288000,
+      "ms": 1555.068,
+      "maxFloorError": 0.0005229266826923262,
+      "finite": true,
+      "sleeping": 1
+    }
+  ],
+  "syntheticMesh": [
+    {
+      "triangles": 100000,
+      "bytes": 3600000,
+      "ms": 3.413,
+      "lo": [
+        0,
+        0,
+        0
+      ],
+      "hi": [
+        999.7999877929688,
+        99.80000305175781,
+        0
+      ]
+    },
+    {
+      "triangles": 500000,
+      "bytes": 18000000,
+      "ms": 10.757,
+      "lo": [
+        0,
+        0,
+        0
+      ],
+      "hi": [
+        999.7999877929688,
+        499.79998779296875,
+        0
+      ]
+    },
+    {
+      "triangles": 1000000,
+      "bytes": 36000000,
+      "ms": 19.576,
+      "lo": [
+        0,
+        0,
+        0
+      ],
+      "hi": [
+        999.7999877929688,
+        999.7999877929688,
+        0
+      ]
+    }
+  ]
+}
