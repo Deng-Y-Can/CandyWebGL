@@ -1,0 +1,14 @@
+import {Engine} from '../core/engine.js';
+import {OrbitControls} from '../controls/orbit-controls.js';
+import {loadModels} from '../loaders/index.js';
+import {saveProjectBinary,loadProjectFile} from '../platform/project-binary.js';
+export const SDK_VERSION='3.0.0';
+export class CommandRegistry {
+ constructor(){this.commands=new Map();}
+ register(id,label,run){if(typeof id!=='string'||!id||typeof run!=='function'||this.commands.has(id))throw Error('Invalid or duplicate command: '+id);this.commands.set(id,{id,label:String(label),run});return ()=>this.commands.delete(id);}
+ list(query=''){const q=query.toLowerCase();return [...this.commands.values()].filter(x=>(x.id+' '+x.label).toLowerCase().includes(q)).map(({id,label})=>({id,label}));}
+ async execute(id,...args){const c=this.commands.get(id);if(!c)throw Error('Unknown command: '+id);return c.run(...args);}
+}
+export function definePlugin(p){if(!p||!(/^[a-z][a-z0-9.-]{0,63}$/i.test(p.id))||typeof p.install!=='function')throw Error('Invalid SDK plugin');return Object.freeze({...p});}
+export async function createStudioEngine(canvas,{controls=true,...options}={}){const engine=new Engine(canvas,options);let orbit;try{await engine.initialize();if(controls)orbit=new OrbitControls(engine);return {engine,orbit,async importFiles(files){const result=await loadModels([...files]);if(engine.disposed)throw Error('Engine disposed');for(const o of result.objects)engine.scene.add(o);engine.changed();engine.fit();return result;},save(settings={}){return saveProjectBinary(engine.scene,engine.camera,settings);},async open(file){const result=await loadProjectFile(file);if(engine.disposed)throw Error('Engine disposed');engine.timeline.pause();engine.streaming.close();for(const o of [...engine.scene.children])if(!o.helper)engine.scene.remove(o);for(const o of result.nodes)engine.scene.add(o);Object.assign(engine.scene,{annotations:result.annotations,clip:result.clip,environment:result.environment,environmentStrength:result.environmentStrength});if(result.camera)Object.assign(engine.camera,result.camera);engine.select(null);engine.changed();return result;},dispose(){orbit?.dispose();engine.dispose();}};}catch(e){orbit?.dispose();engine.dispose();throw e;}}
+export function listAssets(scene){const entries=new Map();scene.traverse(m=>{if(!m.geometry||m.helper||m.streamTile)return;for(const [kind,value] of [['geometry',m.geometry],['baseTexture',m.material.baseTexture],['normalTexture',m.material.normalTexture],['metallicRoughnessTexture',m.material.metallicRoughnessTexture]]){if(!value)continue;let item=entries.get(value);if(!item){item={kind,name:value.name??m.name,resource:value,users:[],bytes:kind==='geometry'?value.vertices.byteLength+value.uvs.byteLength+(value.indices?.byteLength??0):value.blob?.size??((value.image?.width??0)*(value.image?.height??0)*4)};entries.set(value,item);}item.users.push(m);}});return [...entries.values()];}

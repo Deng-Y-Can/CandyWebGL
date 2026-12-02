@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebGPU Studio 2.2 · SDK</title><style>body{max-width:940px;margin:auto;padding:28px 20px;color:#dbe7f2;background:#121b25;font:15px/1.7 system-ui}a{color:#85c9ef}pre{background:#1c2a37;border:1px solid #3c5264;padding:14px;overflow:auto}h2{border-bottom:1px solid #41576b}td,th{padding:8px;border-bottom:1px solid #41576b;text-align:left}table{width:100%}</style><h1>WebGPU Studio 2.2 SDK</h1><p><a href="index.html">全部 API</a> · <a href="../../index.html">Studio</a> · <a href="../examples/sdk.html">SDK 示例</a> · <a href="../examples/validation-v22.html">真实 GPU 验证</a></p><h2>1. 独立调用</h2><pre>import {createStudioEngine,Mesh,Geometries as G} from './public/engine/index.js';
+const sdk = await createStudioEngine(canvas);
+const {engine} = sdk;
+engine.scene.add(new Mesh('Cube', G.cube(2)));
+engine.changed(); engine.fit();
+// const result = await sdk.importFiles(fileInput.files);
+// const blob = await sdk.save({layout:'single'});
+// const restored = await sdk.open(blob); // 宿主可恢复 restored.settings
+// sdk.dispose();</pre><h2>2. 插件与命令</h2><pre>import {definePlugin,CommandRegistry} from './public/engine/index.js';
+const plugin = definePlugin({id:'custom.fit',name:'取景',version:'1.0.0',
+  install(api){
+    api.on('selection', e =&gt; console.log(e.detail));
+    api.command('fit', () =&gt; api.engine.fit());
+    return () =&gt; {/* 清理私有 GPU 资源 */};
+  }});
+engine.plugins.register(plugin);
+await engine.plugins.enable(plugin.id);
+await engine.plugins.run('custom.fit:fit');
+await engine.plugins.unregister(plugin.id);
+const registry = new CommandRegistry();
+const unregister = registry.register('fit','全景',() =&gt; engine.fit());
+await registry.execute('fit'); unregister();</pre><p>插件来自可信源代码，不安装任意网络脚本。api.signal 在禁用时中止；API 版本 SDK_VERSION。listAssets(scene) 按资源身份统计引用。</p><h2>3. GPU Driven</h2><pre>await engine.configureGPUDriven(true);
+engine.configurePerformance({culling:true,lod:true,meshLOD:true,instancing:true});
+// 关闭：await engine.configureGPUDriven(false);</pre><p>GPUDriven：实例矩阵压缩、atomicAdd 与 drawIndexedIndirect。GPUChunkCommands：独立空间块的三层 LOD 命令。128字节输入、20字节间接参数；firstInstance 固定0，免额外特性要求。只处理符合条件的颜色 Pass；透明/阴影/拾取/分页及数据上传仍为原路径。没有可见计数的逐帧 GPU 回读。GPU 块任务上限4096/视口。</p><h2>4. Ray tracing</h2><pre>import {snapshotTriangles,buildBVHAsync,ComputeRayTracer} from './public/engine/index.js';
+const snapshot = snapshotTriangles(engine.scene);
+const bvh = await buildBVHAsync(snapshot.data); // Worker 转移数据所有权
+const tracer = new ComputeRayTracer(engine.gpu.device, rayCanvas);
+await tracer.initialize();
+tracer.setScene(bvh,snapshot.textures);
+tracer.resize(640,416);
+// 使用独立 OrbitCamera 并设置 aspect = 640/416
+tracer.frame(camera,{bounces:3}); // 每次增加 1 spp
+await engine.gpu.device.queue.onSubmittedWorkDone();
+// 多帧累计后：tracer.dispose();</pre><p>世界空间中位数 BVH、48B节点、160B三角形；CPU intersectBVH 只做几何命中，不应用纹理 Alpha Mask。GPU 计算支持基础色/Alpha Mask/法线插值、多次反弹及阴影，渐进预览。默认25万面，16张512px基础色纹理；不支持混合透明、点线、分页、完整PBR贴图或动态 BVH。不是硬件光追。</p><h2>5. 生命周期与兼容</h2><p>运行于安全上下文、支持 WebGPU 的浏览器。GPU 资源由 ResourceManager 管理；主设备丢失时停止光追，重连后重建。引擎恢复 GPU Driven 设置并重建管线。CPU 算法与模拟命令测试不能替代真实 WGSL 执行。</p><p>参考规范：<a href="https://www.w3.org/TR/WGSL/">WGSL</a>、<a href="https://www.w3.org/TR/webgpu/">WebGPU</a>。</p></html>

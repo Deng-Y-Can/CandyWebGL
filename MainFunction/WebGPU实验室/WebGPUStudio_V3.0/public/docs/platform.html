@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网络资源、协同与节点开发</title><style>body{margin:0 auto;max-width:900px;padding:24px;font:15px/1.7 system-ui;color:#e2ebf2;background:#141c25}a{color:#88cffa}pre{background:#202d38;padding:12px;border-radius:6px;overflow:auto;white-space:pre-wrap}h2{border-top:1px solid #526575;padding-top:14px}code{color:#b9ddf5}li{margin:6px 0}</style></head><body><a href="../../index.html">返回 Studio</a> · <a href="index.html">API 总览</a><h1>网络资源、协同与节点开发</h1><h2>服务端与部署</h2><p>Node 18+，默认 127.0.0.1:8080。远程绑定设置 HOST、至少16字符的 STUDIO_TOKEN 和可信 TLS_KEY/TLS_CERT；STUDIO_STORAGE 指定独立数据目录。无账户权限系统，仅适用于可信团队。普通静态站点不能实现上传、协同或发布；须运行 server.js 或集成服务模块。</p><h2>网络资源 SDK</h2><pre>import {ResourceClient} from '../engine/index.js';
+const api = new ResourceClient();
+await api.login(token);
+const bundle = await api.uploadBundle('模型包', files);
+const local = await api.downloadBundle(bundle, {onProgress:(n,total)=>console.log(n,total)});
+// 单 WGOC：engine.streaming.open(api.blobURL(bundle.files[0].hash));</pre><p>服务器支持内容哈希去重、HEAD、单 Range、资源包目录。普通模型全量解析，WGOC 按块读取；普通 URL 需同源/CORS，配套资源用资源包。移除目录不清除已存内容。</p><h2>协同 API</h2><pre>const room = await api.createRoom('协同场景');
+const {hash} = await api.upload(projectBlob);
+await api.commit(room.id,{base:0,hash,author:'A',message:'初始提交'});
+const close = api.events(room.id,head=>console.log(head));
+const state = await api.room(room.id);
+// close();</pre><p>冲突返回 409。只在明确提交时同步完整场景快照；自动跟随会替换本地内容。历史恢复追加版本。心跳维持在线列表，服务重启保留目录和版本但清除在线/登录状态。暂无字段级 CRDT、用户级角色或自动合并。</p><h2>节点编程</h2><pre>import {ProgramRuntime,compileMaterialProgram,bakeMaterial} from '../engine/index.js';
+const program={format:'WGProgram',version:1,nodes:[{id:'t',type:'time'}],actions:[{path:[0],property:'rotation.y',input:'t'}]};
+const runtime=new ProgramRuntime(engine.scene,program);
+runtime.frame(1); engine.invalidate();
+// runtime.reset();</pre><p>拖拽节点布局，输入下拉选择连接。程序绑定非辅助对象的场景树路径，层级变化后重新验证。程序材质 UV DAG 生成受限 WGSL，GPU 烘焙基础色 PNG，并非任意实时片元程序。导入、导出节点文件，项目 settings 保存节点图。</p><h2>应用发布及验收</h2><ol><li>选择模型及 PNG，上传资源包，再从目录加载；确认 UV 及纹理。</li><li>两个浏览器打开同一服务器，加入同一房间，A 提交场景，B 拉取；双方从同一版本编辑并提交，确认后提交方收到冲突提示；恢复历史后查看新增版本。</li><li>节点编程中连接 Time → Sin，选择对象 position.y，预览并停止，检查原始变换恢复。</li><li>选择有 UV 的网格，使用默认棋盘程序材质生成 WGSL 并烘焙，检查纹理以及项目重开效果。</li><li>发布应用并打开链接，检查相机交互、节点动作、暂停重播；取消发布后重新打开应失败。</li></ol><p>发布应用与资源受共享令牌保护。当前自动化测试覆盖真实 HTTP、SSE、并发和持久化，以及节点算法；真实 GPU 编译、画面和浏览器端交互需实机检查。</p><p><a href="../examples/validation-platform.html">程序材质 GPU 实机像素验证页面</a></p><h2>标准参考</h2><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder/copyTextureToBuffer">WebGPU 纹理回读对齐</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">Fetch 流式响应</a></p></body></html>

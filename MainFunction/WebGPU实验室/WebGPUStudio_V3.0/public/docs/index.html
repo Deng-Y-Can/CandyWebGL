@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebGPU Studio V3.0 · API 文档</title><style>:root{color-scheme:dark;--bg:#121a23;--panel:#1d2834;--text:#e2eaf3;--muted:#aab9cb;--accent:#83c9ee}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}header{position:sticky;top:0;background:#1d2834;padding:12px 24px;border-bottom:1px solid #435464;display:flex;justify-content:space-between;gap:12px;z-index:1}a{color:var(--accent)}main{max-width:1060px;margin:auto;padding:22px 24px 60px}h1{font-size:28px;margin:0}h2{font-size:21px;margin-top:32px;border-bottom:1px solid #3a4b5c;padding-bottom:6px;scroll-margin-top:65px}h3{font-size:17px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}p{color:var(--muted)}pre{padding:15px;background:#0e151d;border:1px solid #344656;border-radius:8px;overflow:auto;font:13px/1.5 Consolas,monospace;color:#d0e4f5}code{font-family:Consolas,monospace;color:#b6ddf6}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #354451;text-align:left;padding:8px;vertical-align:top}th{background:var(--panel)}.note{border-left:3px solid #83c9ee;padding:8px 14px;background:var(--panel);color:var(--muted)}@media(max-width:650px){main{padding:12px}header{padding:10px 12px}h1{font-size:23px}table{font-size:12px}td,th{padding:5px}}</style></head><body><header><strong>WebGPU Studio · Engine API V2.2</strong><a href="../../index.html">返回 Studio</a></header><main><h1>原生 WebGPU 引擎开发手册</h1><p>JavaScript ES Modules + WGSL，无运行依赖。以下路径以项目根目录的网页为基准。接口与当前 V2.2 源码一致；部分底层渲染接口属于内部实现。</p><nav><a href="./sdk-v22.html">SDK / GPU Driven / Ray Tracing</a><a href="#start">快速开始</a><a href="#scene">场景和相机</a><a href="#files">加载与保存</a><a href="#performance">性能</a><a href="#views">多视口</a><a href="#plugins">插件</a><a href="#compute">测量和计算</a><a href="#events">事件与生命周期</a><a href="#limits">限制</a></nav>
+<h2 id="start">1. 快速开始</h2><pre><code>import {Engine,Mesh,Geometries,OrbitControls} from './public/engine/index.js';
+const engine = new Engine(document.querySelector('canvas'));
+const orbit = new OrbitControls(engine);
+const box = new Mesh('Cube',Geometries.cube(2),[.35,.65,.9,1]);
+engine.scene.add(box);
+await engine.initialize();
+engine.fit();
+// 修改属性后手动请求绘制
+box.position = [1,0,0];
+engine.invalidate();
+// 离开网页/卸载组件：orbit.dispose(); engine.dispose();</code></pre><p>在 HTML 中使用 script type="module"，Canvas 必须有明确的 CSS 高度及宽度。通过 localhost 或可信 HTTPS 访问。<a href="../examples/basic.html">独立引擎示例</a>。</p>
+<h2 id="scene">2. 场景、几何、材质和相机</h2><table><thead><tr><th>导出</th><th>接口</th><th>说明</th></tr></thead><tbody><tr><td>Engine</td><td>initialize(), invalidate(), fit(object?), changed(), select(object|null), dispose()</td><td>初始化、按需渲染、取景、场景通知、选择及释放</td></tr><tr><td>Object3D / Scene</td><td>add(child), remove(child), traverse(fn,visibleOnly?), bounds(object?), find(id)</td><td>场景层级、世界矩阵和包围盒</td></tr><tr><td>Mesh</td><td>new Mesh(name,geometry,color?)</td><td>geometry 可由多个对象共享；position/scale 为 XYZ 数组，rotation 为四元数 XYZW</td></tr><tr><td>Geometries</td><td>cube(), sphere(), plane(), triangle(), points(), lines(), Geometry</td><td>顶点属性为 9 个 float：XYZ、法线 XYZ、RGB；UV 为独立 2 float 缓冲，索引为 Uint32</td></tr><tr><td>OrbitCamera</td><td>preset(name), setProjection(mode), fit(bounds), orbit(dx,dy), pan(dx,dy,h), zoom(delta)</td><td>透视/正交，front/back/top/bottom/left/right/iso</td></tr><tr><td>OrbitControls / TransformControls</td><td>new OrbitControls(engine); new TransformControls(engine,svg,orbit); dispose()</td><td>相机控制和主视口 SVG 变换手柄</td></tr><tr><td>Math3D</td><td>V3, M4, Q, project(), screenRay()</td><td>列主序矩阵，WebGPU 深度 NDC [0,1]，欧拉角辅助函数用度</td></tr></tbody></table><pre><code>box.material.metallic = .8;
+box.material.roughness = .25;
+box.material.mode = 'blend'; // opaque / mask / blend
+box.material.opacity = .6;
+box.material.castShadow = false;
+box.material.unlit = false;
+engine.camera.preset('top');
+engine.invalidate();</code></pre><p>不应原地修改 geometry 的 TypedArray：引擎以几何对象身份作为缓存键。请通过 MeshEditing 返回新 Geometry，或自行 new Geometries.Geometry(...) 替换。透明度采用对象级排序，PBR 是直接光 GGX + 环境光近似。</p>
+<h2 id="files">3. 文件加载与项目保存</h2><pre><code>import {Loaders,saveProjectBinary,loadProjectFile,ProjectStore} from './public/engine/index.js';
+const {objects,warnings} = await Loaders.loadModels([...fileInput.files]);
+for(const o of objects) engine.scene.add(o);
+engine.changed(); engine.fit();
+// 外部 PLY/OBJ/glTF 纹理文件须同时提供
+const blob = await saveProjectBinary(engine.scene,engine.camera,{
+  layout:'single',performance:engine.performanceOptions
+});
+const restored = await loadProjectFile(blob); // 也支持旧版 JSON .wgstudio
+for(const o of [...engine.scene.children]) if(!o.helper) engine.scene.remove(o);
+for(const o of restored.nodes) engine.scene.add(o);
+engine.scene.annotations = restored.annotations;
+engine.scene.clip = restored.clip;
+if(restored.camera) Object.assign(engine.camera,restored.camera);
+engine.select(null); engine.changed();
+// 可选：浏览器本地保存，不上传服务器
+const store = new ProjectStore();
+await store.put('demo',blob);
+const names = await store.names();
+const saved = await store.get('demo');
+// await store.remove('demo');</code></pre><p>支持 PLY（含单张 TextureFile + face texcoord）、OBJ/MTL、STL、静态 glTF/GLB；图片支持浏览器可解码的普通纹理。saveProject/loadProject 为旧 JSON API；推荐二进制接口，原始几何和纹理按共享资源去重存储。二进制格式：WGSTUDIO 8 字节魔数、u32 版本、u32 JSON 字节数、4 字节对齐 JSON、原始数据段，均采用小端。项目设置是普通 JSON，由 Studio 或调用方解释。不要将项目文件作为可执行脚本。</p>
+<h2 id="performance">4. 性能配置与调度</h2><pre><code>engine.configurePerformance({
+  lod: true,            // 点云自动 LOD
+  meshLOD: false,       // 可选实验性非纹理网格 LOD
+  culling: true,
+  instancing: true,
+  cacheBytes: 512*1024*1024,
+  uploadBytes: 24*1024*1024
+});
+engine.addEventListener('frame',e=>console.log(e.detail));</code></pre><table><tr><th>选项</th><th>行为</th></tr><tr><td>lod</td><td>按块投影像素面积的最大边选择原始/1:4/1:16 点数，低精度点单独紧凑上传；选中对象倾向全精度。</td></tr><tr><td>meshLOD</td><td>实验性顶点聚类索引简化，只对非纹理三角网格；可能出现接缝或细节损失，默认关闭。</td></tr><tr><td>culling</td><td>基于世界变换和 WebGPU 齐次裁剪空间的保守 AABB 视锥剔除。</td></tr><tr><td>instancing</td><td>共享相同 Geometry、颜色和材质的小型不透明三角网格合批；颜色 pass 使用 GPU instance vertex buffer，拾取和阴影仍逐对象。</td></tr><tr><td>cacheBytes / uploadBytes</td><td>闲置几何 LRU 软缓存预算及每帧新几何上传预算；当前视野及阴影工作集可超预算，单个大块可例外。</td></tr></table><p>Spatial.buildChunks、intersectsFrustum、projectedPixels、lodIndices、compactPointLOD 和 ChunkCache 可供高级使用。ChunkCache 属于底层资源接口，必须由调用方负责帧边界及资源生命周期。大模型 Worker 分块仍保留 CPU 源数据；不是从磁盘或网络真正按需分页。</p>
+<h2 id="views">5. 多视口</h2><pre><code>// 页面中先创建第二个有尺寸的 canvas
+const top = engine.views.add('top',document.querySelector('#topCanvas'),'top');
+top.camera.setProjection('orthographic');
+engine.invalidate();
+const savedViews = engine.views.snapshot();
+engine.views.fit();
+engine.views.remove('top');</code></pre><p>共享同一 GPU Device、Renderer、Geometry、材质纹理、场景和选择状态；各 Canvas 配置独立上下文、相机及深度/拾取附件，顺序提交命令。主相机保留变换手柄、测量和粒子；辅助视口支持相机交互和对象选择。Studio 提供单、双和四视口布局。更多视口会增加总绘制与附件内存。</p>
+<h2 id="plugins">6. 可信插件</h2><pre><code>const plugin = {
+  id:'my-tools',name:'My Tools',version:'1.0.0',
+  install(api) {
+    api.on('selection',e=>console.log(e.detail));
+    api.command('fit',()=>api.engine.fit());
+    return ()=>{ /* release any private resources */ };
+  }
+};
+engine.plugins.register(plugin);
+await engine.plugins.enable('my-tools');
+await engine.plugins.run('my-tools:fit');
+await engine.plugins.disable('my-tools');
+// 对异步 cleanup，建议在销毁引擎前显式等待：
+await engine.plugins.dispose();
+engine.dispose();</code></pre><p>PluginManager.register/enable/disable/run/list/dispose。安装接口可异步并返回清理函数；api.on 监听及命令在禁用时自动撤销。api.signal 用于自行管理外部资源。插件是可信 JavaScript ES Module，不是安全沙箱，默认不加载任意 URL 或项目文件中的代码。示例源码：<a href="../plugins/instance-grid.js">instance-grid.js</a>。</p>
+<h2 id="compute">7. 测量、剪裁、GPU 计算</h2><pre><code>const hit = await engine.pickPosition(event.clientX,event.clientY);
+if(hit) console.log(hit.object,hit.point); // 世界坐标，可见的驻留 LOD
+engine.scene.clip = {enabled:true,plane:[1,0,0,-.2]};
+engine.invalidate();
+import {Measurement,MeshEditing,ParallelCompute} from './public/engine/index.js';
+console.log(Measurement.distance([0,0,0],[3,4,0]));
+box.geometry = MeshEditing.flipUV(box.geometry);
+engine.changed();
+const compute = new ParallelCompute(engine.gpu.device);
+const result = await compute.run(new Float32Array([1,2]),new Float32Array([3,4]),{mode:'add'});
+console.log(result.values,result.sum);</code></pre><p>测量/标注固定世界坐标，基础几何编辑不做精确布尔或封口。ParallelCompute 支持 add/multiply/scale，ParticleSystem 是独立 Compute+Render 组件。详细粒子调用参见 README。</p>
+<h2 id="events">8. 事件及资源生命周期</h2><table><tr><th>事件</th><th>detail</th></tr><tr><td>status / error</td><td>状态字符串 / 错误信息</td></tr><tr><td>gpu</td><td>info、limits（设备初始化完成）</td></tr><tr><td>frame</td><td>calls、triangles、lines、points、instances、culled、lodDraws、views、chunkBytes、chunkCount、bytes、pending、building、cpuMs、fps（可能为 null）</td></tr><tr><td>selection / scenechange / transform</td><td>对象或 null；transform 由编辑器交互通知</td></tr></table><p>frame 统计所有视口的颜色 pass，不含阴影和拾取；bytes 是引擎管理资源估算，并非显卡驱动实际显存。GPU 设备丢失后可调用 initialize() 重连；插件自己创建的 GPU 资源需要监听 gpu 事件重建。删除模型后相关几何及纹理由后续帧回收。</p>
+<h2 id="limits">9. 当前范围与验收</h2><div class="note">本平台是原生 WebGPU 集成开发版本，不代表生产环境所有 GPU/浏览器均已验收。Node 自动化测试覆盖 CPU 算法和模拟 GPU 命令；真实 WGSL 编译、图形效果、显存峰值和帧率需在目标设备验证。</div><p>不包含 WebGL 回退、直接对普通 PLY 文件跨网络分页、硬性显存预算、完整无缝纹理网格 LOD、精确 OIT、外部 glTF 蒙皮及第三方插件沙箱。浏览器本地 IndexedDB 容量取决于站点配额，重要项目应导出文件备份。</p><h2 id="v13">10. GPU 稳定性、渲染架构与分页</h2><p>自动恢复仅重建 GPU 资源，保留 CPU 场景；粒子运行状态与插件私有 GPU 资源需重新初始化。</p><pre>const engine = new Engine(canvas, {autoRecover:true});
+engine.configureQuality({maxDpr:1});
+await engine.initialize();
+// 本地 File / Blob 或支持 HEAD + HTTP Range 的 URL
+await engine.streaming.open(file);
+engine.streaming.configure(128 * 1024 * 1024);
+console.log(engine.streaming.stats);
+engine.streaming.close();
+// 独立 Pass 编排
+const graph = new RenderGraph();
+graph.add('shadow', {writes:['depth'], run:ctx =&gt; {/* encode */}});
+graph.add('color', {reads:['depth'], run:ctx =&gt; {/* encode */}});
+graph.execute({encoder});</pre><p>公共导出：RenderGraph、buildRenderQueue、ReadbackPool、RenderTargetPool、BlobRangeSource、HttpRangeSource、readPackedIndex、OctreeStream、visibleLeaves、decodeTile。Graph 资源依赖按注册顺序推导，外部资源允许无生产 Pass。分页几何仅限 WGOC v1，普通导入仍为全量解析；超预算只显示优先叶子，分页模型为外部只读且不能与普通项目一起保存。CLI 转换细节见 README。</p><p><a href="../examples/validation.html">打开真实浏览器验证页</a>（目标设备自行运行，当前未实机验证）。</p><h2 id="v16">11. 高级材质、后处理与几何建模</h2><pre>import {HDR, MaterialNodes, Modeling, Loaders, Mesh} from './public/engine/index.js';
+// WebGPU Engine 已初始化；HDR 资产需保留 Blob 才可保存项目
+const blob = await (await fetch('./public/examples/models/advanced/studio.hdr')).blob();
+engine.scene.environment = {...HDR.parseHDR(await blob.arrayBuffer()), name:'studio.hdr', blob};
+engine.scene.environmentStrength = 1;
+mesh.material.normalTexture = await Loaders.decodeTexture(normalFile);
+mesh.material.normalStrength = 1;
+MaterialNodes.applyMaterialGraph(mesh, MaterialNodes.defaultGraph());
+engine.configurePost({tone:'aces', exposure:1, bloom:.3, ao:.6, oit:true});
+engine.invalidate();
+// 几何编辑返回新 Geometry，不修改输入
+const report = Modeling.topologyReport(mesh.geometry);
+mesh.geometry = Modeling.subdivide(mesh.geometry);
+engine.changed();
+// BSP：输入封闭、外向绕序的三角网格；矩阵为世界变换
+engine.scene.updateWorld();
+const geometry = Modeling.booleanMesh(a.geometry,b.geometry,'difference',a.worldMatrix,b.worldMatrix);
+if (geometry) engine.scene.add(new Mesh('Difference', geometry));
+engine.changed();</pre><p>HDR 仅 Radiance -Y +X RGBE 原始像素或现代 RLE；FP16 环境图 mip 近似 IBL，并非 GGX 预滤波 / BRDF LUT。normalTexture 使用 UV0 和屏幕导数切线基。节点图是受限常量 DAG，不编译任意 shader。HDR 颜色目标为 rgba16float；OIT 采用加权累积/透射率，非精确逐片元排序；AO 为深度邻域估计，Bloom 为 3×3 邻域，支持截断、Reinhard、ACES 近似。OIT 仅处理透明网格/线/点，粒子使用普通混合。所有视口独立 HDR、深度附件，OIT 仅需要时申请。模型编辑支持拓扑检测、退化面清理、四分细分、边界约束 Laplacian、Bezier/旋转/参数曲面、BSP 并交差。BSP 实验性，合计最多5000面；使用数值容差，不保证复杂自交输入正确。</p><h2 id="v19">12. 二维、动画与计算工作区</h2><p><a href="../workspaces/2d.html">二维工作区</a> · <a href="../workspaces/compute.html">GPU 计算工作区</a> · <a href="../examples/validation-v19.html">二维、动画与计算实机验收</a></p><h3>二维图形</h3><pre>import {Document2D,Renderer2D} from './public/engine/index.js';
+const doc = new Document2D();
+doc.add('rect',{x:40,y:60,w:100,h:80,color:'#61a8ed'});
+const r = new Renderer2D(canvas);
+await r.initialize();
+r.draw(doc.objects,doc.selection);
+// doc.export() / doc.import(text); r.dispose()</pre><p>图形由 CPU 三角化，字形为 Canvas2D 栅格图集，所有图形及文本的最终绘制通过 WebGPU。支持独立 WG2D JSON；无自交、带孔路径、SDF 或 SVG 导入。</p><h3>时间轴与蒙皮</h3><pre>import {Animation,Mesh} from './public/engine/index.js';
+Animation.putKey(object,0);
+object.position = [2,0,0];
+Animation.putKey(object,2);
+engine.timeline.duration=2;
+engine.timeline.seek(0); engine.timeline.play();
+const {geometry,rig}=Animation.createSkinDemo();
+const mesh=new Mesh('Skin',geometry); mesh.skinRig=rig;
+engine.scene.add(mesh); engine.changed();
+// engine.timeline.pause(); engine.timeline.seek(1);</pre><p>关键帧字段 position / rotation / scale；LINEAR/STEP，旋转 SLERP。蒙皮由 CPU 生成变形几何，最多5万顶点、128关节、每点4权重。项目保存绑定几何。glTF 第一段 TRS 动画可导入，外部蒙皮与 Morph/CUBICSPLINE 不支持。</p><h3>GPU 算法与任务</h3><pre>import {GPUAlgorithms,ComputeGraph} from './public/engine/index.js';
+const alg=new GPUAlgorithms(engine.gpu.device);
+const a=new Float32Array([3,-2,5]);
+const g=new ComputeGraph()
+  .add('square',[],()=>alg.run(a,{mode:'square'}))
+  .add('sum',['square'],(_,r)=>alg.run(r.get('square').values,{mode:'sum'}));
+console.log((await g.run()).get('sum').values);
+alg.dispose();</pre><p>GPUAlgorithms mode: square / abs / scale / scan / sum / sort / filter，factor / threshold 参数；最多1048576元素。ComputeTasks 提供 buffer、pipeline、encode、read、dispose；调用方持有创建的 Buffer 并负责 destroy。SpringPhysics 是 GPU 双缓冲弹簧链，非完整物理引擎。WGSL 自定义任务必须可信。算法浮点结果允许舍入误差；实机验证需在目标浏览器运行。</p></main><section style="margin:24px;padding:16px;border:1px solid #405466;border-radius:8px"><h2>网络资源、协同与节点开发</h2><p><a href="./platform.html">网络 API、协同协议、可视化编程及应用发布开发手册</a></p></section></body></html>

@@ -1,0 +1,46 @@
+export { Engine } from './core/engine.js';
+export { GPUContext } from './core/gpu-context.js';
+export { ResourceManager, PipelineManager } from './core/resources.js';
+export { Object3D, Mesh, Scene } from './scene/scene.js';
+export { OrbitCamera } from './camera/camera.js';
+export * as Math3D from './math/math.js';
+export * as Geometries from './geometry/geometry.js';
+export { OrbitControls } from './controls/orbit-controls.js';
+export { TransformControls } from './controls/transform-controls.js';
+export * as Loaders from './loaders/index.js';
+export { SceneHistory } from './editor/history.js';
+export { saveProject, loadProject } from './editor/project.js';
+
+export * as Measurement from './tools/measure.js';
+export * as MeshEditing from './tools/mesh-edit.js';
+export {ParallelCompute,ParticleSystem} from './compute/compute.js';
+export {PluginManager} from './platform/plugins.js';
+export {ViewportManager,cameraState,restoreCamera} from './platform/views.js';
+export {saveProjectBinary,loadProjectFile} from './platform/project-binary.js';
+export * as Spatial from './performance/spatial.js';
+export {ChunkCache} from './performance/cache.js';
+export {ProjectStore} from './platform/project-store.js';
+
+export {RenderGraph} from './render/render-graph.js';
+export {buildRenderQueue} from './render/render-queue.js';
+export {ReadbackPool,RenderTargetPool} from './core/resource-pool.js';
+export {OctreeStream,visibleLeaves,decodeTile} from './streaming/octree-stream.js';
+export {BlobRangeSource,HttpRangeSource,readPackedIndex} from './streaming/packed.js';
+
+export * as HDR from './materials/hdr.js';
+export * as MaterialNodes from './materials/nodes.js';
+export * as Modeling from './modeling/modeling.js';
+export {PostProcessor,normalizePost} from './render/post.js';
+export {Document2D,shape,validateShape} from './2d/document.js';
+export {Renderer2D} from './2d/renderer.js';
+export * as Geometry2D from './2d/geometry.js';
+export * as Animation from './animation/animation.js';
+export {ComputeTasks,ComputeGraph,GPUAlgorithms} from './compute/tasks.js';
+export {SpringPhysics,seedChain} from './compute/physics.js';
+export {GPUDriven,GPUChunkCommands,CULL_WGSL,CHUNK_CULL_WGSL,packInstances,indirectArguments} from './gpu-driven/driver.js';
+export {buildBVH,buildBVHAsync,intersectBVH,snapshotTriangles,TRIANGLE_FLOATS} from './raytrace/bvh.js';
+export {ComputeRayTracer} from './raytrace/tracer.js';
+export {SDK_VERSION,createStudioEngine,definePlugin,CommandRegistry,listAssets} from './sdk/sdk.js';
+export {ResourceClient} from './network/client.js';
+export {ProgramTypes,ActionProperties,emptyProgram,validateProgram,evaluateProgram,objectPaths,resolvePath,ProgramRuntime} from './visual/program.js';
+export {MaterialProgramTypes,defaultMaterialProgram,compileMaterialProgram,bakeMaterial} from './visual/material-program.js';

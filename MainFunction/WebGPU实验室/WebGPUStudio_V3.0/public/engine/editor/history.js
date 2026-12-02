@@ -1,0 +1,13 @@
+// History snapshots copy editable state, not large immutable geometry or image data.
+const refs=new WeakMap();let next=1;
+const refId=o=>{if(!o)return 0;if(!refs.has(o))refs.set(o,next++);return refs.get(o);};
+function captureNode(o){return {o,geometry:o.skinRig?.base??o.geometry??null,animationTracks:o.animationTracks??null,skinRig:o.skinRig??null,name:o.name,position:[...o.position],rotation:[...o.rotation],scale:[...o.scale],visible:o.visible,color:o.geometry?[...o.color]:null,material:o.geometry?{...o.material}:null,children:o.children.map(captureNode)};}
+function signature(n){return [n.o.id,refId(n.geometry),n.name,n.position,n.rotation,n.scale,n.visible,n.animationTracks,refId(n.skinRig),n.color,n.material?Object.entries(n.material).map(([k,v])=>[k,typeof v==='object'?refId(v):v]):null,n.children.map(signature)];}
+function restore(n){const o=n.o;for(const c of [...o.children])o.remove(c);Object.assign(o,{name:n.name,position:[...n.position],rotation:[...n.rotation],scale:[...n.scale],visible:n.visible,animationTracks:n.animationTracks,skinRig:n.skinRig});if(n.color){o.geometry=n.geometry;o.color=[...n.color];o.material={...n.material};}for(const c of n.children)o.add(restore(c));return o;}
+export class SceneHistory{
+    constructor(limit=30,geometryBudget=768*1024*1024){this.limit=limit;this.geometryBudget=geometryBudget;this.stack=[];this.index=-1;}
+    get canUndo(){return this.index>0;}get canRedo(){return this.index+1<this.stack.length;}
+    record(scene,selected){const nodes=scene.children.filter(o=>!o.helper).map(captureNode),annotations=JSON.parse(JSON.stringify(scene.annotations??[])),key=JSON.stringify([nodes.map(signature),annotations]);if(this.stack[this.index]?.key===key){this.stack[this.index].selected=selected?.id??0;return false;}this.stack.splice(this.index+1);this.stack.push({nodes,key,annotations,selected:selected?.id??0});while(this.stack.length>this.limit)this.stack.shift();const bytes=()=>{const g=new Set();const visit=n=>{if(n.geometry)g.add(n.geometry);n.children.forEach(visit);};this.stack.forEach(s=>s.nodes.forEach(visit));let total=0;for(const x of g)total+=x.vertices.byteLength+x.uvs.byteLength+(x.indices?.byteLength??0);return total;};while(this.stack.length>2&&bytes()>this.geometryBudget)this.stack.shift();this.index=this.stack.length-1;return true;}
+    apply(scene,delta){const i=this.index+delta;if(i<0||i>=this.stack.length)return undefined;this.index=i;const s=this.stack[i];for(const o of [...scene.children])if(!o.helper)scene.remove(o);for(const n of s.nodes)scene.add(restore(n));scene.annotations=JSON.parse(JSON.stringify(s.annotations??[]));return scene.find(s.selected);}
+    clear(){this.stack=[];this.index=-1;}
+}

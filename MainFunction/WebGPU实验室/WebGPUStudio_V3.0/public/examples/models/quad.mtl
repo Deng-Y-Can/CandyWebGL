@@ -1,0 +1,5 @@
+newmtl Checker
+Kd 1 1 1
+map_Kd checker.png
+Pr 0.4
+Pm 0.0
