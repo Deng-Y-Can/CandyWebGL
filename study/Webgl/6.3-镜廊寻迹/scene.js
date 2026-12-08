@@ -1,0 +1,12 @@
+/* 教学说明 6.3 · 镜廊寻迹 · SSR
+ * 原理：反射射线在屏幕可见深度缓冲中寻找交点，离屏或被遮挡信息无法恢复。
+ * 阅读重点：SSR / depth
+ * 验证：反射在画面边缘或不可见物体处可能中断。
+ */
+'use strict';
+const L=Lab(),P=Pass(L),A=Advanced(L,P),{orbit,run,control,select}=L;
+const mode=select('显示通道',['最终反射','原始场景','反射颜色','命中遮罩','深度']),steps=control('射线步数',16,80,8,56),reach=control('最大反射距离',2,15,.5,9),thick=control('相交厚度',.05,.7,.025,.25),amount=control('反射强度',0,1,.05,.8);
+const ssr=P.shader(A.header+A.reconstruct+`uniform sampler2D colorTex,normalTex;uniform vec3 eye;uniform float steps,reach,thick,amount,mode;
+void main(){vec3 base=texture(colorTex,uv).rgb;float d=texture(depthTex,uv).r;vec4 nt=texture(normalTex,uv);if(mode==1.){frag=vec4(base,1);return;}if(d>=.999999||nt.a<.5){frag=vec4(mode>=2.?vec3(0):base,1);return;}vec3 w=worldAt(uv,d),N=normalize(nt.rgb*2.-1.),R=reflect(normalize(w-eye),N);vec3 orig=w+N*.06;vec2 hit=vec2(0);float confidence=0.,prev=.0;bool haveFront=false;for(int i=1;i<=80;i++){if(float(i)>steps)break;float t=reach*float(i)/steps;vec3 q=orig+R*t;vec4 clip=VP*vec4(q,1.);if(clip.w<=0.)break;vec3 p=clip.xyz/clip.w*.5+.5;if(!inside(p.xy)||p.z>1.)break;float sd=texture(depthTex,p.xy).r;if(sd>=1.){prev=t;haveFront=true;continue;}float delta=-(view*vec4(q,1.)).z-linearDepth(p.xy,sd);if(delta<0.){prev=t;haveFront=true;}else if(haveFront){float lo=prev,hi=t;for(int j=0;j<5;j++){float mid=(lo+hi)*.5;vec3 mq=orig+R*mid,mp=projectAt(mq);float md=texture(depthTex,mp.xy).r;float gap=-(view*vec4(mq,1.)).z-linearDepth(mp.xy,md);if(gap>0.)hi=mid;else lo=mid;}vec3 hq=orig+R*hi,hp=projectAt(hq);float hd=texture(depthTex,hp.xy).r;float gap=-(view*vec4(hq,1.)).z-linearDepth(hp.xy,hd);if(hd<1.&&gap<thick&&texture(normalTex,hp.xy).a<.5){hit=hp.xy;vec2 edge=min(hit,1.-hit);confidence=smoothstep(0.,.1,min(edge.x,edge.y))*(1.-.55*t/reach);break;}haveFront=false;}}
+vec3 ref=texture(colorTex,hit).rgb*confidence;float fres=.2+.8*pow(1.-max(dot(N,normalize(eye-w)),0.),3.);vec3 c=mix(base,texture(colorTex,hit).rgb,confidence*amount*fres);if(mode==2.)c=ref;if(mode==3.)c=vec3(confidence);frag=vec4(c,1.);}`);
+run(()=>{const b=A.getG(),cam=orbit(8.5,[0,1,0]);A.geometry(b,cam,A.scene(0,'ssr'));if(mode()==='深度')A.showDepth(b);else P.full(ssr,A.textures(b),{...A.values(cam),steps:steps(),reach:reach(),thick:thick(),amount:amount(),mode:['最终反射','原始场景','反射颜色','命中遮罩'].indexOf(mode())});return `SSR · 世界空间射线投影到深度图 · ${steps()} 步 + 5 次二分 · ${mode()}`;});

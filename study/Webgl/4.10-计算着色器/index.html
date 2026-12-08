@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>4.10 朱利亚分形计算 | Candy WebGL</title><style>body{background:#eee8d9;color:#183d43;text-align:center;margin:16px}canvas{max-width:95%;display:block;margin:15px auto;border:1px solid #486e70}label{margin:12px}</style><link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head><body><h1>4.10 · 朱利亚分形计算</h1><p>WebGL 2 没有标准计算着色器；这里用全屏三角形的片元着色器在 GPU 上逐像素计算朱利亚集合，写入 FBO，再显示纹理。</p><canvas id="glCanvas" width="640" height="420"></canvas><label>迭代次数 <input id="iterations" type="range" min="10" max="200" value="80"><output id="iv">80</output></label><label>缩放 <input id="zoom" type="range" min="1" max="12" step=".1" value="1"><output id="zv">1</output></label><p id="error"></p><script>
+/* 教学说明 4.10 · 朱利亚分形计算
+ * 原理：每个片元并行迭代复数映射，按逃逸迭代次数着色；WebGL 2 没有原生计算着色器。
+ * 阅读重点：fragment shader / iteration
+ * 验证：缩放可发现局部细节，迭代上限影响边界精度。
+ */
+
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2');
+if(!gl){document.querySelector('#error').textContent='需要 WebGL 2';}else{try{
+const vs=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const fs=`#version 300 es
+precision highp float;uniform vec2 u_size;uniform int u_iterations;uniform float u_zoom;out vec4 frag;void main(){vec2 z=(gl_FragCoord.xy-u_size*.5)/u_size.y*3./u_zoom;int i=0;for(int k=0;k<200;k++){if(k>=u_iterations||dot(z,z)>4.)break;z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+vec2(-.745,.113);i++;}float t=sqrt(float(i)/float(u_iterations));frag=vec4(i==u_iterations?vec3(.03,.10,.13):mix(vec3(.08,.33,.38),vec3(.96,.70,.28),t),1.);}`;
+const show=`#version 300 es
+precision highp float;uniform sampler2D u_tex;out vec4 frag;void main(){frag=texelFetch(u_tex,ivec2(gl_FragCoord.xy),0);}`;
+function program(f){const p=gl.createProgram();for(const [kind,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s);gl.deleteShader(s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
+const calc=program(fs),display=program(show),tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,canvas.width,canvas.height);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);const fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('FBO incomplete');const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+function render(){const i=+document.querySelector('#iterations').value,z=+document.querySelector('#zoom').value;document.querySelector('#iv').value=i;document.querySelector('#zv').value=z;gl.viewport(0,0,canvas.width,canvas.height);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.useProgram(calc);gl.uniform2f(gl.getUniformLocation(calc,'u_size'),canvas.width,canvas.height);gl.uniform1i(gl.getUniformLocation(calc,'u_iterations'),i);gl.uniform1f(gl.getUniformLocation(calc,'u_zoom'),z);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(display);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(display,'u_tex'),0);gl.drawArrays(gl.TRIANGLES,0,3);}
+for(const id of ['iterations','zoom'])document.getElementById(id).addEventListener('input',render);render();
+}catch(e){document.querySelector('#error').textContent=e.message;console.error(e);}}
+</script><details id="candy-lesson"><summary>4.10 · 朱利亚分形计算｜学习提示</summary><p><b>知识点：</b>片元着色器并行计算替代方案</p><p><b>动手实验：</b>改变迭代次数和缩放，观察分形细节。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../4.9-多重渲染目标/index.html?v=1.0.0">上一节</a><a href="../4.11-WebGL2基础/index.html?v=1.0.0">下一节</a></nav></details>
+</body></html>

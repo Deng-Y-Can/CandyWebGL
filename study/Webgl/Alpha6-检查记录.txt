@@ -1,0 +1,25 @@
+Alpha 6 检查记录
+本次测试针对新增第六章 10 节，保留 Alpha 5 旧课程及历史检查记录。
+静态检查：
+HTML pages 70 lessons 69 JS checks 74 external [('4.5-Three.js入门', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')] errors []
+
+软件绘制：10/10，106 个着色器编译、53 个程序链接、46 次 FBO 完整性检查、64 张实际截图，GL 调用重放无错误。包括默认、各显示通道、首个数值参数变更、640×400 后恢复 800×500。TAA 二值遮罩只含两种颜色属正常。参数测试不等于穷举或像素精度验证。
+
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 189355408 191454096 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+6.1 calls 4265 draws 240 shaders 14 programs 7 FBO checks 9 captures [('default', 3225), ('alternate', 1683), ('mode2', 173), ('mode3', 174), ('mode4', 24), ('parameter', 3037), ('resized', 3037)]
+6.2 calls 1040 draws 56 shaders 8 programs 4 FBO checks 0 captures [('default', 6310), ('alternate', 1340), ('mode2', 6324), ('mode3', 2233), ('parameter', 6061), ('resized', 6061)]
+6.3 calls 3397 draws 208 shaders 10 programs 5 FBO checks 3 captures [('default', 2520), ('alternate', 1725), ('mode2', 1030), ('mode3', 189), ('mode4', 26), ('parameter', 2496), ('resized', 2496)]
+6.4 calls 433 draws 14 shaders 4 programs 2 FBO checks 0 captures [('default', 574), ('alternate', 675), ('mode2', 617), ('mode3', 256), ('parameter', 622), ('resized', 622)]
+6.5 calls 12995 draws 952 shaders 10 programs 5 FBO checks 3 captures [('default', 23026), ('alternate', 2063), ('mode2', 24), ('mode3', 75), ('parameter', 22628), ('resized', 22628)]
+6.6 calls 3154 draws 196 shaders 10 programs 5 FBO checks 3 captures [('default', 4522), ('alternate', 2254), ('mode2', 5), ('mode3', 26), ('parameter', 3928), ('resized', 4506)]
+6.7 calls 5019 draws 378 shaders 14 programs 7 FBO checks 4 captures [('default', 11392), ('alternate', 1615), ('mode2', 392), ('mode3', 55), ('parameter', 9079), ('resized', 9079)]
+6.8 calls 6939 draws 448 shaders 10 programs 5 FBO checks 12 captures [('default', 7246), ('alternate', 1711), ('mode2', 1683), ('mode3', 2), ('parameter', 4954), ('resized', 4925)]
+6.9 calls 49665 draws 4842 shaders 14 programs 7 FBO checks 6 captures [('default', 497), ('alternate', 667), ('mode2', 59), ('mode3', 80), ('mode4', 54), ('mode5', 276), ('parameter', 383), ('resized', 383)]
+6.10 calls 6806 draws 622 shaders 12 programs 6 FBO checks 6 captures [('default', 2939), ('alternate', 427), ('mode2', 223), ('mode3', 1783), ('parameter', 2631), ('resized', 2632)]
+
+几何调试 Node 单元测试：索引/数组/VAO/法线/缓冲快照/帧重置/FBO/绘制统计、2D 坐标、实例化、着色器生成几何识别均通过。
+真实 Chromium 探测：WebGL2 getContext 返回 null；DOM+Canvas2D fixture 回归尝试超时，本轮不计为通过。真实浏览器 69 节 WebGL 验收未完成。4.12 保留 Alpha5 修复脚本（仅更新引用版本），未在本轮重新实机验证。

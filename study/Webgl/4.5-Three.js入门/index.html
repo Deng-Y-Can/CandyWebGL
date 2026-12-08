@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+
+<head>
+<meta charset="utf-8">
+<title>4.5 庭院几何展 | Candy WebGL</title>
+<style>
+body { margin: 0; overflow: hidden; font-family: "Microsoft YaHei", sans-serif; }
+canvas { width: 100vw; height: 100vh; display: block; }
+#info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: white;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#info h3 { margin: 0 0 8px 0; font-size: 16px; color: #6cf; }
+</style>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body>
+<div id="info">
+  <h3>Three.js 入门</h3>
+  <div>✓ 旋转立方体</div>
+  <div>✓ 静态圆环</div>
+  <div>✓ 地板平面</div>
+  <div>✓ 平行光 + 环境光</div>
+  <div>✓ 透视摄像机环绕飞行</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 教学说明 4.5 · 庭院几何展
+ * 原理：Three.js 封装场景树、相机、材质、几何和渲染器，本节展示其基本组合。
+ * 阅读重点：THREE.Scene / WebGLRenderer
+ * 验证：相机绕场景运动，物体自身动画保持独立。
+ */
+
+(function() {
+  if (typeof THREE === "undefined") {
+    document.getElementById("info").textContent = "Three.js r128 加载失败：此课需要访问 CDN。请联网后刷新，或将 three.min.js 下载到当前课程目录并修改 script src 为本地路径。";
+    return;
+  }
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x222840);
+
+  var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(5, 4, 8);
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.shadowMap.enabled = true;
+  document.body.appendChild(renderer.domElement);
+
+  var cubeGeometry = new THREE.BoxGeometry(1.2, 2.0, 1.2);
+  var cubeMaterials = [
+    new THREE.MeshPhongMaterial({ color: 0x167e77 }),
+    new THREE.MeshPhongMaterial({ color: 0x6cbaaa }),
+    new THREE.MeshPhongMaterial({ color: 0x286e80 }),
+    new THREE.MeshPhongMaterial({ color: 0xd3a762 }),
+    new THREE.MeshPhongMaterial({ color: 0xb95040 }),
+    new THREE.MeshPhongMaterial({ color: 0x90d5c7 })
+  ];
+  var cube = new THREE.Mesh(cubeGeometry, cubeMaterials);
+  cube.position.set(-2, 1, 0);
+  cube.castShadow = true;
+  scene.add(cube);
+
+  var sphereGeometry = new THREE.TorusGeometry(0.9, 0.28, 20, 48);
+  var sphereMaterial = new THREE.MeshPhongMaterial({ color: 0xd49a45, shininess: 80 });
+  var sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+  sphere.position.set(2, 1.2, 0);
+  sphere.castShadow = true;
+  scene.add(sphere);
+
+  var floorGeometry = new THREE.PlaneGeometry(20, 20);
+  var floorMaterial = new THREE.MeshPhongMaterial({ color: 0x8ab7a0 });
+  var floor = new THREE.Mesh(floorGeometry, floorMaterial);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+  scene.add(ambientLight);
+
+  var directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+  directionalLight.position.set(5, 10, 7);
+  directionalLight.castShadow = true;
+  directionalLight.shadow.mapSize.width = 1024;
+  directionalLight.shadow.mapSize.height = 1024;
+  scene.add(directionalLight);
+
+  var camAngle = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    cube.rotation.x += 0.01;
+    cube.rotation.y += 0.012;
+    cube.position.y = 1 + Math.sin(Date.now() * 0.002) * 0.3;
+    camAngle += 0.005;
+    var camDist = 10;
+    camera.position.x = Math.sin(camAngle) * camDist;
+    camera.position.z = Math.cos(camAngle) * camDist;
+    camera.position.y = 4 + Math.sin(camAngle * 0.5) * 1.5;
+    camera.lookAt(0, 1, 0);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+<details id="candy-lesson"><summary>4.5 · 庭院几何展｜学习提示</summary><p><b>知识点：</b>Three.js 场景、相机与材质</p><p><b>动手实验：</b>观察展品和相机绕行。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../4.4-地形生成/index.html?v=1.0.0">上一节</a><a href="../4.6-立方体贴图/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

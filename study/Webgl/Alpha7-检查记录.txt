@@ -1,0 +1,63 @@
+Candy WebGL Alpha 7 — 检查记录
+
+静态检查（本轮实测）：
+HTML pages 80 lessons 79 JS checks 87 external [('4.5-Three.js入门', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')] errors []
+
+算法数值测试：
+PASS Bezier endpoints, midpoint and 4 recursive levels
+PASS clamped De Boor cubic agrees with cubic Bezier for 4 control points
+PASS B-spline degrees 1–3 and partition on constant controls
+PASS surface grid normal/winding and triangle count
+PASS lathe seam, outward radial normals
+PASS parallel transport frames orthonormal through inflection
+PASS sweep normals point outward; square profile twist changes geometry
+PASS triangulation area with two holes and oblique concave polygon
+PASS extrusion front/back and hole wall outward normals
+PASS LBS inverse bind and normalized mixed normal
+PASS Morph endpoints and midpoint
+PASS FABRIK reachable/unreachable, fixed root and segment lengths
+PASS OBJ negative indices, independent UV/normals, quad expansion and invalid index
+PASS OBJ fixture parses and bounds finite
+PASS glTF interleaved attributes, indices and node TRS
+PASS GLB equals embedded JSON mesh, including node transforms
+PASS glTF accessor bounds and unsupported texture rejection
+17/17 algorithm tests passed
+
+原几何调试器测试：
+PASS: indexed/array, VAO, normals, buffer snapshot, frame reset, FBO, draw count
+PASS: pixel coordinates, 2D matrix/rotation/scale
+PASS: mat4 instancing and divisor
+PASS: shader-generated geometry is not invented
+
+Node 脚本执行及调用录制（默认、切换、参数及尺寸）：
+7.1-毛笔曲线 1022 De Casteljau · t=0.58 · 48 线段 · 四个控制点 ｜ 800 × 500
+7.10-玉阁场景 1398 glTF JSON + Base64 · 9 场景节点 · 8 图元 · 96 三角形 ｜ 800 × 500
+7.2-青瓷曲面 1617 De Boor · 2 次张量积样条 · 1152 三角形 ｜ 800 × 500
+7.3-青花瓷瓶 618 Lathe · 240° · 48 周向细分 · 4608 三角形 · 开口薄壳 ｜ 800 × 500
+7.4-曲径管廊 2210 平行传输 · 圆管 · 65 个截面 · 4096 三角形（开口） ｜ 800 × 500
+7.5-汉字镂刻 530 “中” · 2 个孔洞 · 14 个正面三角形 · 水平分带奇偶填充 ｜ 800 × 500
+7.6-青铜柔臂 783 CPU LBS · 2 骨骼 · 逆绑定矩阵 · 渐变蒙皮 · 变形姿态 ｜ 800 × 500
+7.7-玉形百变 348 CPU Morph · 权重 0.61 · 3456 三角形 · 拓扑固定 ｜ 800 × 500
+7.8-巧匠机械臂 1027 FABRIK · 目标在最大臂展内 · 4 次迭代 · 末端误差 0.0017 ｜ 800 × 500
+7.9-古亭载入 290 古亭 · OBJ 顶点 64 · 原始面 48 · 展开三角形 96 ｜ 800 × 500
+
+Mesa OpenGL ES 3.2 软件绘制重放：
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 526428384 525097680 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+7.1 calls 1022 draws 66 shaders 4 programs 2 FBO checks 0 captures [('default', 981), ('alternate', 630), ('parameter', 644), ('resized', 646)]
+7.2 calls 1617 draws 115 shaders 4 programs 2 FBO checks 0 captures [('default', 450), ('alternate', 166), ('parameter', 946), ('resized', 946)]
+7.3 calls 618 draws 44 shaders 6 programs 3 FBO checks 0 captures [('default', 2991), ('alternate', 2856), ('parameter', 2850), ('resized', 2888)]
+7.4 calls 2210 draws 94 shaders 4 programs 2 FBO checks 0 captures [('default', 1340), ('alternate', 1084), ('parameter', 1123), ('resized', 1123)]
+7.5 calls 530 draws 21 shaders 4 programs 2 FBO checks 0 captures [('default', 106), ('alternate', 57), ('mode2', 44), ('parameter', 49), ('resized', 49)]
+7.6 calls 783 draws 66 shaders 4 programs 2 FBO checks 0 captures [('default', 700), ('alternate', 726), ('bindpose', 625), ('parameter', 624), ('resized', 624)]
+7.7 calls 348 draws 16 shaders 4 programs 2 FBO checks 0 captures [('default', 2601), ('alternate', 800), ('parameter', 1166), ('resized', 1153)]
+7.8 calls 1027 draws 93 shaders 4 programs 2 FBO checks 0 captures [('default', 491), ('alternate', 495), ('parameter', 488), ('resized', 487)]
+7.9 calls 290 draws 10 shaders 6 programs 3 FBO checks 0 captures [('default', 171), ('alternate', 5), ('parameter', 5), ('resized', 5)]
+7.10 calls 1398 draws 104 shaders 4 programs 2 FBO checks 0 captures [('default', 278), ('alternate', 280), ('parameter', 186), ('resized', 190)]
+
+汇总：10 节新课程，44 次 GLSL 编译、22 次程序链接，42 张非单色绘制输出，逐 GL 调用错误检查通过。
+Chromium 实测：canvas.getContext("webgl2") 返回 null（SwiftShader 参数亦未成功）。未完成真实浏览器渲染/本地文件选择/第七章调试叠加实机验收。保留原有69课；除版本及末节导航更新外，未逐节重新执行。4.12 沿用 aa-alpha5.js。
+录制工具本轮补充 LINE_LOOP/LINE_STRIP 枚举；输出为修复后的复测结果。

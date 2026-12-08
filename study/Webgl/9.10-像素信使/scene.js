@@ -1,0 +1,11 @@
+/* 教学说明 9.10 · 像素信使 · PBO 与 Fence Sync
+ * 原理：把拾取像素写入 PIXEL_PACK_BUFFER，插入 Fence 后在后续帧检查完成状态，再取回数据。
+ * 阅读重点：gl.fenceSync / gl.getBufferSubData
+ * 验证：同一像素的同步和异步读取 ID 应一致，等待帧数可不同。
+ */
+'use strict';
+const L=Lab(),E=Engine9,P=Pass(L),{gl,canvas,mat,object,orbit,run,clear}=L;const mode=L.select('读取方式',['异步 PBO + Fence','同步 readPixels']),view=L.select('显示',['展品','ID缓冲']),show=E.info(),reader=new E.PixelReader(gl),fbo=P.sized((w,h)=>L.target(w,h));const p=L.program(L.V,`#version 300 es
+precision highp float;uniform vec3 uColor;out vec4 frag;void main(){frag=vec4(uColor,1);}`);let requested=null,selected=0,frames=0,wait=0,ms=0,started=0;canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect();requested=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];});E.button('读取画布中心',()=>requested=[.5,.5]);
+run(t=>{frames++;let result=reader.poll();if(result){selected=result[0];wait=frames-wait;ms=performance.now()-started;}let f=fbo(),cam=orbit(8,[0,1,0]),models=[-2,0,2].map(x=>mat([x,1,0],[0,t*.2,0],[1.55,1.55,1.55]));gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);clear([0,0,0]);gl.disable(gl.DITHER);models.forEach((m,i)=>object(i===1?L.box:L.ball,m,[(i+1)/255,0,0],cam,p));gl.enable(gl.DITHER);if(requested&&!reader.pending){let x=Math.max(0,Math.min(f.w-1,Math.floor(requested[0]*f.w))),y=Math.max(0,Math.min(f.h-1,Math.floor(requested[1]*f.h)));requested=null;started=performance.now();if(mode().startsWith('异步')){reader.start(x,y);wait=frames;}else{let a=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,a);selected=a[0];ms=performance.now()-started;wait=0;}}gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(view()==='ID缓冲'){P.full(idView,{image:f.color});}else{clear();E.gallery(L,cam);models.forEach((m,i)=>object(i===1?L.box:L.ball,m,selected===i+1?L.red:i===1?L.gold:L.jade,cam));}show(`选中 ID ${selected||'背景'}\n${reader.pending?'等待 Fence':`等待 ${wait} 帧 / ${ms.toFixed(2)} ms`}\n点击展品或读取中心`);return '单像素读回 · 轮询不阻塞等待';});
+const idView=P.shader(`#version 300 es
+precision highp float;in vec2 uv;uniform sampler2D image;out vec4 frag;void main(){float id=floor(texture(image,uv).r*255.+.5);vec3 c=id<.5?vec3(.025,.05,.06):id<1.5?vec3(.7,.3,.2):id<2.5?vec3(.2,.7,.6):vec3(.85,.7,.25);frag=vec4(c,1);}`);

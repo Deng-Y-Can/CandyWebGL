@@ -1,0 +1,14 @@
+/* 教学说明 6.1 · 古院遮蔽 · SSAO
+ * 原理：由深度重建位置，在法线半球寻找邻近遮挡；双边滤波借助深度差减少跨边缘模糊。
+ * 阅读重点：inverse VP / SSAO
+ * 验证：墙角接触处遮蔽增强，平坦无遮挡区域影响较小。
+ */
+'use strict';
+const L=Lab(),P=Pass(L),A=Advanced(L,P),{gl,canvas,orbit,run,control,select,target}=L;
+const mode=select('显示通道',['最终合成','原始光照','原始 AO','双边 AO','深度']),radius=control('采样半径',.15,1.5,.05,.75),strength=control('遮蔽强度',0,3,.1,1.8),bias=control('深度偏差',.005,.12,.005,.025),samples=control('半球样本数',8,32,8,24);
+const raw=P.sized(target),filtered=P.sized(target);
+const ao=P.shader(A.header+A.reconstruct+`uniform sampler2D normalTex;uniform float radius,bias,samples;uniform vec2 res;
+void main(){float d=texture(depthTex,uv).r;if(d>=.999999){frag=vec4(1);return;}vec3 w=worldAt(uv,d),N=normalize(texture(normalTex,uv).rgb*2.-1.);vec3 T=normalize(cross(abs(N.y)>.95?vec3(1,0,0):vec3(0,1,0),N)),B=cross(N,T);float phi=fract(sin(dot(mod(floor(uv*res),4.),vec2(12.9898,78.233)))*43758.5453)*6.2831853;float blocked=0.,weight=0.;for(int i=0;i<32;i++){if(float(i)>=samples)break;float f=(float(i)+.5)/samples,a=float(i)*2.399963+phi;vec3 h=vec3(cos(a)*sqrt(f),sin(a)*sqrt(f),sqrt(1.-f));vec3 q=w+(T*h.x+B*h.y+N*h.z)*radius*(.2+.8*f);vec3 p=projectAt(q);if(!inside(p.xy))continue;float sd=texture(depthTex,p.xy).r;if(sd>=1.){weight+=1.;continue;}vec3 s=worldAt(p.xy,sd);float dist=length(s-w);float range=1.-smoothstep(radius*.5,radius*1.5,dist);float hit=step(linearDepth(p.xy,sd)+bias,-(view*vec4(q,1)).z);blocked+=hit*range;weight+=1.;}frag=vec4(vec3(1.-blocked/max(weight,1.)),1.);}`);
+const blur=P.shader(A.header+A.reconstruct+`uniform sampler2D image,normalTex;uniform vec2 res;void main(){float d=texture(depthTex,uv).r;if(d>=1.){frag=vec4(1);return;}float z=linearDepth(uv,d),sum=0.,w=0.;vec3 n=texture(normalTex,uv).rgb;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 p=uv+vec2(x,y)/res;float sd=texture(depthTex,p).r;if(sd>=1.)continue;float k=exp(-float(x*x+y*y)*.25-abs(linearDepth(p,sd)-z)*14.)*pow(max(dot(normalize(n*2.-1.),normalize(texture(normalTex,p).rgb*2.-1.)),0.),8.);sum+=texture(image,p).r*k;w+=k;}frag=vec4(vec3(sum/max(w,.001)),1.);}`);
+const compose=P.shader(A.header+`uniform sampler2D colorTex,image;uniform float strength;void main(){vec3 c=texture(colorTex,uv).rgb;float a=pow(texture(image,uv).r,strength);frag=vec4(c*mix(.22,1.,a),1.);}`);
+run(()=>{const b=A.getG(),cam=orbit(9,[0,1.1,0]),r=raw(),f=filtered();A.geometry(b,cam,A.scene());P.full(ao,A.textures(b),{...A.values(cam),radius:radius(),bias:bias(),samples:samples()},r.f);P.full(blur,{image:r.color,depthTex:b.depth,normalTex:b.colors[1]},A.values(cam),f.f);switch(mode()){case '原始光照':P.full(P.copy,{image:b.colors[0]});break;case '原始 AO':P.full(P.copy,{image:r.color});break;case '双边 AO':P.full(P.copy,{image:f.color});break;case '深度':A.showDepth(b);break;default:P.full(compose,{colorTex:b.colors[0],image:f.color},{strength:strength()});}return `SSAO · ${samples()} 半球样本 · 双边滤波 · ${mode()}`;});

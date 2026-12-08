@@ -1,0 +1,186 @@
+<!doctype html>
+<html>
+
+<head>
+<meta charset="utf-8">
+<title>1.9 雾化测试卡 | Candy WebGL</title>
+
+<style>
+@import url("./candy.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+</style>
+
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+
+   <canvas id="candy"></canvas>
+  <script src="candy.js?v=1.0.0"></script>
+<script>
+/* 教学说明 1.9 · 雾化测试卡
+ * 原理：对中心像素附近的多个纹理坐标取样并平均，削弱高频细节。
+ * 阅读重点：texture / texelSize
+ * 验证：窄线及边缘变柔和，宽色块保持相对稳定。
+ */
+
+"use strict";
+
+var vertexShaderSource = `#version 300 es
+in vec2 a_position;
+in vec2 a_texCoord;
+uniform vec2 u_resolution;
+out vec2 v_texCoord;
+void main() {
+  vec2 zeroToOne = a_position / u_resolution;
+  vec2 zeroToTwo = zeroToOne * 2.0;
+  vec2 clipSpace = zeroToTwo - 1.0;
+  gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);
+  v_texCoord = a_texCoord;
+}
+`;
+
+
+
+
+
+
+
+
+
+
+
+var fragmentShaderSource = `#version 300 es
+precision highp float;
+uniform sampler2D u_image;
+in vec2 v_texCoord;
+out vec4 outColor;
+
+void main() {
+  vec2 onePixel = vec2(1) / vec2(textureSize(u_image, 0));
+  outColor = (
+      texture(u_image, v_texCoord) +
+      texture(u_image, v_texCoord + vec2( onePixel.x, 0.0)) +
+      texture(u_image, v_texCoord + vec2(-onePixel.x, 0.0))) / 3.0;
+}
+`;
+
+var image = new Image();
+  image.src = "../assets/candy-test-card.png";  
+  image.onload = function() {
+  render(image);
+};
+
+function render(image) {
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl2");
+  if (!gl) {
+    return;
+  }
+
+  var program = webglUtils.createProgramFromSources(gl,
+      [vertexShaderSource, fragmentShaderSource]);
+
+  var positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+  var texCoordAttributeLocation = gl.getAttribLocation(program, "a_texCoord");
+  var resolutionLocation = gl.getUniformLocation(program, "u_resolution");
+  var imageLocation = gl.getUniformLocation(program, "u_image");
+
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  var positionBuffer = gl.createBuffer();
+  gl.enableVertexAttribArray(positionAttributeLocation);
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  var size = 2;          
+  var type = gl.FLOAT;   
+  var normalize = false; 
+  var stride = 0;        
+  var offset = 0;        
+  gl.vertexAttribPointer(
+      positionAttributeLocation, size, type, normalize, stride, offset);
+
+  var texCoordBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, texCoordBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      0.0,  0.0,
+      1.0,  0.0,
+      0.0,  1.0,
+      0.0,  1.0,
+      1.0,  0.0,
+      1.0,  1.0,
+  ]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(texCoordAttributeLocation);
+  var size = 2;          
+  var type = gl.FLOAT;   
+  var normalize = false; 
+  var stride = 0;        
+  var offset = 0;        
+  gl.vertexAttribPointer(
+      texCoordAttributeLocation, size, type, normalize, stride, offset);
+
+  var texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + 0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+  var mipLevel = 0;               
+  var internalFormat = gl.RGBA;   
+  var srcFormat = gl.RGBA;        
+  var srcType = gl.UNSIGNED_BYTE; 
+  gl.texImage2D(gl.TEXTURE_2D,
+                mipLevel,
+                internalFormat,
+                srcFormat,
+                srcType,
+                image);
+
+  webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+  gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.useProgram(program);
+  gl.bindVertexArray(vao);
+  gl.uniform2f(resolutionLocation, gl.canvas.width, gl.canvas.height);
+  gl.uniform1i(imageLocation, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  setRectangle(gl, 0, 0, image.width, image.height);
+  var primitiveType = gl.TRIANGLES;
+  var offset = 0;
+  var count = 6;
+  gl.drawArrays(primitiveType, offset, count);
+}
+
+function setRectangle(gl, x, y, width, height) {
+  var x1 = x;
+  var x2 = x + width;
+  var y1 = y;
+  var y2 = y + height;
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+     x1, y1,
+     x2, y1,
+     x1, y2,
+     x1, y2,
+     x2, y1,
+     x2, y2,
+  ]), gl.STATIC_DRAW);
+}
+
+</script>
+<details id="candy-lesson"><summary>1.9 · 雾化测试卡｜学习提示</summary><p><b>知识点：</b>多点纹理采样</p><p><b>动手实验：</b>对比上一节的细线和锐利边缘。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../1.8-2D纹理/index.html?v=1.0.0">上一节</a><a href="../1.10-2D纹理-卷积/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

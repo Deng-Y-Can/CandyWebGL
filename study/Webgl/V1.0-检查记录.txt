@@ -1,0 +1,99 @@
+Candy WebGL V1.0 (1.0.0) — 发布候选版验收记录
+基线：Candy_WebGL_Study_Chinese_Beta1.zip / candy_beta1
+本轮修改：发布入口、缓存控制、课程生命周期、备份导入导出、兼容性面板、错误状态、版本标识、文档。
+
+静态检查（实际执行）
+102 HTML / 101 lesson hooks / 348 JS checks; missing 0; syntax errors 0
+101课程编号唯一，课程入口、核心源码、讲义及版本/生命周期入口检查通过。
+Python 启动器及新增测试脚本语法检查通过。
+本地 HTTP 启动器：首页 200、Cache-Control: no-store、静态脚本请求通过（Python HTTP 客户端）。
+
+发布逻辑测试（Node 模拟对象）
+PASS 旧版记录兼容、去重、无效 ID 和主题过滤
+PASS 备份往返
+PASS 坏文件、未知版本拒绝
+PASS 停止挂起帧、禁止新帧、释放一次、忽略2D
+PASS 正常取消和执行 RAF
+PASS BFCache pagehide 不销毁，普通 pagehide 释放
+6/6 release tests
+
+算法与几何调试回归（Node）
+PASS Bezier endpoints, midpoint and 4 recursive levels
+PASS clamped De Boor cubic agrees with cubic Bezier for 4 control points
+PASS B-spline degrees 1–3 and partition on constant controls
+PASS surface grid normal/winding and triangle count
+PASS lathe seam, outward radial normals
+PASS parallel transport frames orthonormal through inflection
+PASS sweep normals point outward; square profile twist changes geometry
+PASS triangulation area with two holes and oblique concave polygon
+PASS extrusion front/back and hole wall outward normals
+PASS LBS inverse bind and normalized mixed normal
+PASS Morph endpoints and midpoint
+PASS FABRIK reachable/unreachable, fixed root and segment lengths
+PASS OBJ negative indices, independent UV/normals, quad expansion and invalid index
+PASS OBJ fixture parses and bounds finite
+PASS glTF interleaved attributes, indices and node TRS
+PASS GLB equals embedded JSON mesh, including node transforms
+PASS glTF accessor bounds and unsupported texture rejection
+17/17 algorithm tests passed
+PASS octree preserves every point exactly once
+PASS octree child containment
+PASS 100 octree queries equal brute force
+PASS six normalized clipping planes
+PASS frustum AABB inside/outside/intersect
+PASS slab parallel / inside / behind
+PASS ray triangle hits known target
+PASS BVH 100 rays agree with brute force nearest hit
+PASS Marching Cubes lookup 256 cases / valid edges
+PASS empty scalar field generates no surface
+PASS sphere surface positions normals and triangle winding
+11/11 independent numerical tests passed
+PASS: scene graph parent propagation, reparent and cycle rejection
+PASS: ECS intersection query, system and removal
+PASS: resource reference count, recreation and destruction
+PASS: shader stable cache key, failures do not cache
+PASS: opaque material ordering and back-to-front transparent
+PASS: render graph dependency deduplication, pruning, cycles and missing dependencies
+PASS: timer pending limit, delayed result, disjoint discard and fallback (mock GL)
+PASS: PBO pending, nonblocking timeout, completion and cleanup (mock GL)
+PASS: worker message handling and state updates (mock renderer, no browser transfer)
+9 tests passed
+PASS: indexed/array, VAO, normals, buffer snapshot, frame reset, FBO, draw count
+PASS: pixel coordinates, 2D matrix/rotation/scale
+PASS: mat4 instancing and divisor
+PASS: shader-generated geometry is not invented
+PASS: Alpha 10 compact building instance matrix
+
+浏览器界面测试（实际 Chromium DOM；模拟 iframe、存储和源码传输）
+初始路由与主界面：PASS
+搜索与课程跳转：PASS
+收藏、学习进度、存储写入（模拟）：PASS
+源码与实验讲义：PASS
+主题切换：PASS
+前后导航：PASS
+调试面板互斥（模拟子页面）：PASS
+专注模式：PASS
+环境检查面板：PASS
+备份导入及合并：PASS
+无效备份保护：PASS
+备份导出：PASS
+窄屏布局、目录开关：PASS
+WebGL2 context: False
+
+4.12 Mesa OpenGL ES 软件重放（不是浏览器实机）
+4.12-抗锯齿技术 1767 无抗锯齿 · 单采样离屏缓冲 · 局部放大 1.0× ｜ 800 × 500
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 199474800 218797376 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+4.12 calls 1767 draws 156 shaders 6 programs 3 FBO checks 4 captures [('default', 1651), ('alternate', 2373), ('mode2', 3394), ('parameter', 1641), ('resized', 1629)]
+
+未通过环境前置检查 / 待验收
+- Chromium WebGL 2 getContext 返回 null；使用 ANGLE/SwiftShader 的探测也返回 null。
+- Chromium 本地 HTTP 导航 net::ERR_BLOCKED_BY_ADMINISTRATOR；Python HTTP 客户端能正常访问启动器。
+- tools/check_v1_browser.py 真实集成测试在 WebGL 2 前置检查失败。不能视为浏览器测试通过。
+- Three.js CDN DNS 解析失败，4.5 未离线化或验证。
+- 原101节未逐节真实浏览器渲染。实际 GPU 内存释放、9.9扩展、Worker画布转移、上下文恢复、全部参数组合和长时间运行未验收。
+- 对外发布前需核验原教程及全部第三方代码授权。
+结论：V1.0 功能整合发布候选，尚未达到正式验收标准。

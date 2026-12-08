@@ -1,0 +1,65 @@
+Alpha 4 验收说明
+Node.js 模拟 DOM/录制 GL 调用 + Mesa OpenGL ES 3.2 原生软件重放；不等同于真实浏览器 WebGL 验收。记录阶段使用模拟 API 返回值，重放阶段实际检查 GLSL 编译、链接、FBO 状态、glGetError 及非纯背景像素。旧版 WebGL1 示例用 GLES 3 驱动重放，不能完全替代 WebGL1 浏览器规则检查。
+
+alpha4-regression3-render.log
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 669484640 668155776 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+3.12 calls 1964 draws 208 shaders 2 programs 1 FBO checks 0 captures [('default', 910), ('alternate', 731)]
+3.13 calls 613 draws 56 shaders 4 programs 2 FBO checks 0 captures [('default', 2173), ('alternate', 2351)]
+3.14 calls 237 draws 12 shaders 4 programs 2 FBO checks 0 captures [('default', 6810), ('alternate', 6541)]
+3.15 calls 1562 draws 208 shaders 4 programs 2 FBO checks 0 captures [('default', 1534), ('alternate', 1545)]
+3.16 calls 325 draws 16 shaders 6 programs 3 FBO checks 0 captures [('default', 828), ('alternate', 1443)]
+3.17 calls 675 draws 53 shaders 6 programs 3 FBO checks 1 captures [('default', 3118), ('alternate', 1534)]
+3.18 calls 583 draws 35 shaders 8 programs 4 FBO checks 1 captures [('default', 526), ('alternate', 49)]
+3.19 calls 361 draws 17 shaders 6 programs 3 FBO checks 0 captures [('default', 3625), ('alternate', 35322), ('height', 197)]
+3.20 calls 436 draws 21 shaders 4 programs 2 FBO checks 0 captures [('default', 478), ('alternate', 455), ('中', 454), ('田', 477)]
+
+legacy4render.log
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 957683200 956344288 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+4.1 calls 123 draws 4 shaders 4 programs 2 FBO checks 1 captures [('default', 334)]
+4.2 calls 333 draws 16 shaders 4 programs 2 FBO checks 1 captures [('default', 2601), ('filter1', 2667), ('filter2', 160), ('filter3', 5840), ('filter4', 255), ('filter5', 1635), ('filter6', 5718)]
+4.3 calls 90 draws 2 shaders 4 programs 2 FBO checks 0 captures [('default', 6)]
+4.4 calls 69 draws 2 shaders 2 programs 1 FBO checks 0 captures [('default', 5788)]
+4.6 calls 107 draws 4 shaders 4 programs 2 FBO checks 0 captures [('default', 1992)]
+4.7 calls 135 draws 6 shaders 2 programs 1 FBO checks 0 captures [('default', 6), ('sphere-no-vao', 29436), ('cylinder-no-vao', 1736)]
+4.8 calls 95 draws 3 shaders 2 programs 1 FBO checks 0 captures [('default', 1492), ('layer3', 1532)]
+4.10 calls 71 draws 4 shaders 4 programs 2 FBO checks 1 captures [('default', 81), ('zoom', 81)]
+4.11 calls 81 draws 3 shaders 2 programs 1 FBO checks 0 captures [('default', 7), ('50instances', 7)]
+
+alpha4render.log
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 644511360 643170512 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+4.9 calls 976 draws 50 shaders 8 programs 4 FBO checks 3 captures [('default', 15964), ('alternate', 14020), ('mode2', 16909), ('mode3', 5), ('mode4', 26), ('mode5', 12891), ('resized', 12934)]
+4.12 calls 1103 draws 91 shaders 6 programs 3 FBO checks 4 captures [('default', 1651), ('alternate', 2350), ('mode2', 3417), ('resized', 3389)]
+4.13 calls 976 draws 50 shaders 8 programs 4 FBO checks 3 captures [('default', 12950), ('alternate', 15992), ('mode2', 14017), ('mode3', 16910), ('mode4', 5), ('mode5', 26), ('resized', 26)]
+picked pixel [np.uint8(2), np.uint8(0), np.uint8(0), np.uint8(255)]
+5.1 calls 689 draws 44 shaders 8 programs 4 FBO checks 3 captures [('default', 1620), ('alternate', 4), ('picked', 4), ('resized', 4)]
+5.2 calls 483 draws 33 shaders 4 programs 2 FBO checks 0 captures [('default', 1665), ('alternate', 1663), ('resized', 1663)]
+5.3 calls 287 draws 8 shaders 4 programs 2 FBO checks 0 captures [('default', 4), ('alternate', 1323), ('mode2', 15402), ('mode3', 15361), ('resized', 15284)]
+5.4 calls 377 draws 24 shaders 6 programs 3 FBO checks 0 captures [('default', 1931), ('alternate', 1974), ('resized', 1937)]
+5.5 calls 291 draws 12 shaders 6 programs 3 FBO checks 0 captures [('default', 1465), ('alternate', 2300), ('resized', 3464)]
+5.6 calls 396 draws 24 shaders 4 programs 2 FBO checks 0 captures [('default', 3082), ('alternate', 3082), ('resized', 3082)]
+5.7 calls 191 draws 7 shaders 6 programs 3 FBO checks 0 captures [('default', 83), ('alternate', 72), ('mode2', 374), ('resized', 374)]
+5.8 calls 1707 draws 120 shaders 12 programs 6 FBO checks 12 captures [('default', 3581), ('alternate', 329), ('mode2', 621), ('mode3', 2193), ('resized', 2320)]
+
+fallback-render.log
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 800174144 798842912 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+4.3 calls 914 draws 432 shaders 2 programs 1 FBO checks 0 captures [('default', 7)]
+4.12 calls 1088 draws 91 shaders 6 programs 3 FBO checks 3 captures [('default', 1651), ('alternate', 1643), ('mode2', 3417), ('resized', 3389)]
+5.8 calls 1707 draws 120 shaders 12 programs 6 FBO checks 12 captures [('default', 4453), ('alternate', 329), ('mode2', 2108), ('mode3', 6656), ('resized', 6619)]
+
+浏览器：Chromium 不能创建 WebGL2 上下文，未进行真实浏览器验收。4.5 Three.js CDN 下载失败，未执行软件绘制。5.3 各向异性模式只测试了无扩展回退；5.1 实际读取像素 ID 2，模拟 DOM 的选择高亮逻辑未用真实浏览器验证。

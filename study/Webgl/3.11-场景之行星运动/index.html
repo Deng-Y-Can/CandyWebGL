@@ -1,0 +1,237 @@
+<!doctype html>
+<html>
+
+<head>
+<meta charset="utf-8">
+<title>3.11 星月轨道 | Candy WebGL</title>
+
+<style>
+@import url("./webgl-tutorials.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+</style>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+<body >
+<canvas id="candy"></canvas>
+<script  id="vertex-shader-3d" type="x-shader/x-vertex">
+attribute vec4 a_position;
+attribute vec4 a_color;
+uniform mat4 u_matrix;
+varying vec4 v_color;
+
+void main() {
+  gl_Position = u_matrix * a_position;
+  v_color = a_color;
+}
+</script>
+<script  id="fragment-shader-3d" type="x-shader/x-fragment">
+precision mediump float;
+varying vec4 v_color;
+uniform vec4 u_colorMult;
+uniform vec4 u_colorOffset;
+
+void main() {
+   gl_FragColor = v_color * u_colorMult + u_colorOffset;
+}
+</script>
+<script src="webgl-utils.js?v=1.0.0"></script>
+<script src="m4.js?v=1.0.0"></script>
+<script src="primitives.js?v=1.0.0"></script>
+<script>
+/* 教学说明 3.11 · 星月轨道
+ * 原理：子节点世界矩阵由父节点世界矩阵与自身局部矩阵相乘得到。
+ * 阅读重点：worldMatrix / localMatrix
+ * 验证：父节点变化时子节点轨道随之变化。
+ */
+
+"use strict";
+
+   var Node = function() {
+     this.children = [];
+     this.localMatrix = m4.identity();
+     this.worldMatrix = m4.identity();
+   };
+
+   Node.prototype.setParent = function(parent) {
+     if (this.parent) {
+       var ndx = this.parent.children.indexOf(this);
+       if (ndx >= 0) {
+         this.parent.children.splice(ndx, 1);
+       }
+     }
+
+     if (parent) {
+       parent.children.push(this);
+     }
+     this.parent = parent;
+   };
+
+   Node.prototype.updateWorldMatrix = function(parentWorldMatrix) {
+     if (parentWorldMatrix) {
+       m4.multiply(parentWorldMatrix, this.localMatrix, this.worldMatrix);
+     } else {
+       m4.copy(this.localMatrix, this.worldMatrix);
+     }
+     var worldMatrix = this.worldMatrix;
+     this.children.forEach(function(child) {
+       child.updateWorldMatrix(worldMatrix);
+     });
+   };
+
+
+
+function main() {
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl");
+  if (!gl) {
+    return;
+  }
+
+  const sphereBufferInfo = primitives.createSphereWithVertexColorsBufferInfo(gl, 10, 32, 16);
+  var programInfo = webglUtils.createProgramInfo(gl, ["vertex-shader-3d", "fragment-shader-3d"]);
+
+  function degToRad(d) {
+    return d * Math.PI / 180;
+  }
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function emod(x, n) {
+    return x >= 0 ? (x % n) : ((n - (-x % n)) % n);
+  }
+
+  var cameraAngleRadians = degToRad(0);
+  var fieldOfViewRadians = degToRad(60);
+  var cameraHeight = 50;
+  var objectsToDraw = [];
+  var objects = [];
+
+  var solarSystemNode = new Node();
+  var earthOrbitNode = new Node();
+  earthOrbitNode.localMatrix = m4.translation(100, 0, 0);  // earth orbit 100 units from the sun
+  var moonOrbitNode = new Node();
+  moonOrbitNode.localMatrix = m4.translation(30, 0, 0);  // moon 30 units from the earth
+
+  var sunNode = new Node();
+  sunNode.localMatrix = m4.scaling(5, 5, 5);  // sun a the center
+  sunNode.drawInfo = {
+    uniforms: {
+      u_colorOffset: [0.85, 0.40, 0.12, 1], // yellow
+      u_colorMult:   [0.4, 0.4, 0, 1],
+    },
+    programInfo: programInfo,
+    bufferInfo: sphereBufferInfo,
+  };
+
+  var earthNode = new Node();
+  earthNode.localMatrix = m4.scaling(2, 2, 2);   // make the earth twice as large
+  earthNode.drawInfo = {
+    uniforms: {
+      u_colorOffset: [0.1, 0.65, 0.55, 1],  // blue-green
+      u_colorMult:   [0.8, 0.5, 0.2, 1],
+    },
+    programInfo: programInfo,
+    bufferInfo: sphereBufferInfo,
+  };
+
+  var moonNode = new Node();
+  moonNode.localMatrix = m4.scaling(0.4, 0.4, 0.4);
+  moonNode.drawInfo = {
+    uniforms: {
+      u_colorOffset: [0.6, 0.6, 0.6, 1],  // gray
+      u_colorMult:   [0.1, 0.1, 0.1, 1],
+    },
+    programInfo: programInfo,
+    bufferInfo: sphereBufferInfo,
+  };
+
+  sunNode.setParent(solarSystemNode);
+  earthOrbitNode.setParent(solarSystemNode);
+  earthNode.setParent(earthOrbitNode);
+  moonOrbitNode.setParent(earthOrbitNode);
+  moonNode.setParent(moonOrbitNode);
+
+  var objects = [
+    sunNode,
+    earthNode,
+    moonNode,
+  ];
+
+  var objectsToDraw = [
+    sunNode.drawInfo,
+    earthNode.drawInfo,
+    moonNode.drawInfo,
+  ];
+
+  requestAnimationFrame(drawScene);
+
+  function drawScene(time) {
+    time *= 0.0005;
+
+    webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.enable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0.015, 0.045, 0.08, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    var aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
+    var projectionMatrix =
+        m4.perspective(fieldOfViewRadians, aspect, 1, 2000);
+    var cameraPosition = [0, -200, 0];
+    var target = [0, 0, 0];
+    var up = [0, 0, 1];
+    var cameraMatrix = m4.lookAt(cameraPosition, target, up);
+    var viewMatrix = m4.inverse(cameraMatrix);
+    var viewProjectionMatrix = m4.multiply(projectionMatrix, viewMatrix);
+    m4.multiply(m4.yRotation(0.01), earthOrbitNode.localMatrix, earthOrbitNode.localMatrix);
+    m4.multiply(m4.yRotation(0.01), moonOrbitNode.localMatrix, moonOrbitNode.localMatrix);
+    m4.multiply(m4.yRotation(0.05), earthNode.localMatrix, earthNode.localMatrix);
+    m4.multiply(m4.yRotation(-0.01), moonNode.localMatrix, moonNode.localMatrix);
+    solarSystemNode.updateWorldMatrix();
+    objects.forEach(function(object) {
+      object.drawInfo.uniforms.u_matrix = m4.multiply(viewProjectionMatrix, object.worldMatrix);
+    });
+
+    var lastUsedProgramInfo = null;
+    var lastUsedBufferInfo = null;
+    objectsToDraw.forEach(function(object) {
+      var programInfo = object.programInfo;
+      var bufferInfo = object.bufferInfo;
+      var bindBuffers = false;
+      if (programInfo !== lastUsedProgramInfo) {
+        lastUsedProgramInfo = programInfo;
+        gl.useProgram(programInfo.program);
+        bindBuffers = true;
+      }
+      if (bindBuffers || bufferInfo !== lastUsedBufferInfo) {
+        lastUsedBufferInfo = bufferInfo;
+        webglUtils.setBuffersAndAttributes(gl, programInfo, bufferInfo);
+      }
+
+      webglUtils.setUniforms(programInfo, object.uniforms);
+      gl.drawArrays(gl.TRIANGLES, 0, bufferInfo.numElements);
+    });
+
+    requestAnimationFrame(drawScene);
+  }
+}
+
+main();
+
+
+</script>
+<details id="candy-lesson"><summary>3.11 · 星月轨道｜学习提示</summary><p><b>知识点：</b>父子节点与轨道运动</p><p><b>动手实验：</b>观察子节点继承父节点的变换。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../3.10-立体空间/index.html?v=1.0.0">上一节</a><a href="../3.12-小蓝人/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

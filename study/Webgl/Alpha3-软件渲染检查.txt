@@ -1,0 +1,27 @@
+Node.js 调用录制 + Mesa OpenGL ES 3.2 原生软件重放；不是浏览器集成测试。每次重放调用均检查 glGetError。
+
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 797112736 801061200 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+3.12 calls 1964 draws 208 shaders 2 programs 1 FBO checks 0 captures [('default', 910), ('alternate', 731)]
+3.13 calls 613 draws 56 shaders 4 programs 2 FBO checks 0 captures [('default', 2173), ('alternate', 2351)]
+3.14 calls 237 draws 12 shaders 4 programs 2 FBO checks 0 captures [('default', 6470), ('alternate', 6300)]
+3.15 calls 1562 draws 208 shaders 4 programs 2 FBO checks 0 captures [('default', 1534), ('alternate', 1545)]
+3.16 calls 325 draws 16 shaders 6 programs 3 FBO checks 0 captures [('default', 828), ('alternate', 1443)]
+3.17 calls 675 draws 53 shaders 6 programs 3 FBO checks 1 captures [('default', 3118), ('alternate', 1534)]
+3.18 calls 583 draws 35 shaders 8 programs 4 FBO checks 1 captures [('default', 526), ('alternate', 49)]
+3.19 calls 361 draws 17 shaders 6 programs 3 FBO checks 0 captures [('default', 3625), ('alternate', 35322), ('height', 197)]
+3.20 calls 436 draws 21 shaders 4 programs 2 FBO checks 0 captures [('default', 478), ('alternate', 455), ('中', 454), ('田', 477)]
+
+Node.js 场景执行记录：
+3.12-小蓝人 1964 层级动画 · 根节点 → 肩/髋 → 肘/膝 → 末端 ｜ 800 × 500
+3.13-太空飞船 613 组合飞行器 · 独立星空 · 机翼继承机身变换 ｜ 800 × 500
+3.14-粒子系统 237 活跃粒子 315 / 2400 · CPU 积分 + GPU 点精灵 ｜ 800 × 500
+3.15-烟雾效果 1562 烟雾 42 张面向相机的四边形 · 未排序 ｜ 800 × 500
+3.16-天空盒 325 CubeMap · 6 张 256×256 纹理 · 天空深度固定为 1 ｜ 800 × 500
+3.17-镜子反射 675 两遍渲染 · 反射矩阵 Y→−Y · FBO 颜色纹理 ｜ 800 × 500
+3.18-阴影效果 583 1024² 深度纹理 · 3×3 PCF · 光源深度图 ｜ 800 × 500
+3.19-法线贴图 361 高度纹理 · 256×256 程序生成 ｜ 800 × 500
+3.20-3D文字 436 「田」 · 156 三角形 · 36 轮廓边段 · 仅轮廓及孔洞边生成侧壁 ｜ 800 × 500

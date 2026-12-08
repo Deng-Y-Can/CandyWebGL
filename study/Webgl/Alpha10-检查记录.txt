@@ -1,0 +1,25 @@
+Candy WebGL Study Alpha 10 / 10.0.0 — 本轮检查记录
+
+基础：Alpha9 ZIP 原始完整工程；101节课程保留，新增公共 inspector 和样式，入口统一10.0.0。
+
+已执行：
+- check_alpha10_static.py: 102 HTML / 101 lesson hooks / 341 JS checks; missing 0; syntax errors 0.
+  JavaScript 包含独立脚本及内联 JS；GLSL script tags 排除，不误判为 JS。
+- check_shader_inspector.py: Chromium 真实 DOM + 模拟 WebGL：通过。
+  检查源码捕获、接口属性、片元修改、非法 GLSL 模拟错误、接口不兼容拒绝、原程序恢复、Uniform覆盖及原值保持、矩阵/NDC、Draw状态、资源描述、颜色模拟回读及状态恢复。
+  UI 截图 previews/alpha10/inspector-ui-mock.png，背景为测试夹具，不是实际 WebGL 输出。
+- Mesa OpenGL ES 3.2 check_alpha10_shader.py：通过。2.1 原始 GLSL、原王字102顶点；编译原程序及片元 BGR 修改程序（4 shaders/2 programs）；无效 GLSL 确实被驱动拒绝（含错误行）；实际绘制原色、编辑、Uniform覆盖、恢复；恢复像素每通道差≤1 LSB，原始 Uniform 不变，GL错误0；RGBA8 FBO完整且颜色读回与原图每通道差≤1 LSB。截图 previews/alpha10/mesa-shader-check.png。
+  此测试在 GLES 原生 API 上独立复现程序替换/Uniform复制，不代表完整浏览器 JS 实机联调。
+- 4.12 抗锯齿 trace_aa_regression.js + replay_chapter9.py: 1767 recorded calls, 156 draws, 6 shaders, 3 programs, 3 FBO checks; default/alternate/mode2/parameter/resized 实际截图5张。原脚本未改算法；该回归不包含新 inspector 的真实浏览器联调。
+- check_geometry.js: 5组通过；check_chapter7.js:17/17；check_chapter8.js:11/11；check_chapter9.js:9/9（其中GPU查询、PBO等待及Worker消息为模拟测试）。
+- 新 Python 测试脚本编译通过。
+
+未完成：
+- Chromium + SwiftShader 实测 canvas.getContext('webgl2') 返回 null；无法进行真实浏览器 WebGL 新工具联调。
+- 新增 tools/check_alpha10_browser.py 用于用户本机 Chrome/Edge 验收 2.1 静态重载补丁、编译失败、恢复，2.7 矩阵，4.12 管线及资源。脚本通过 Python 语法检查，但未通过真实 WebGL 执行验收。
+- 不承诺全部101节所有着色器可替换。UBO/TF只读、复杂结构体数组等受限；9.11 Worker仅主线程回退可检查；默认不读取像素。FBO颜色读取限已知8位附件、中心区域，浮点/深度/MSAA等使用课程原预览。帧快照记录同步任务而非GPU实际帧；默认保留前180 Draw，资源元数据最多1600对象。
+- 原101节未逐节重新实机绘制；4.5 Three.js 仍依赖原CDN。几何叠加来自原始管线，编辑顶点着色器后可能不再吻合。
+
+运行：python -m http.server 8100
+http://localhost:8100/index.html?v=10.0.0
+详见 ALPHA10.md。

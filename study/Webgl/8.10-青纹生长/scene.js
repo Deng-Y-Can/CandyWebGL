@@ -1,0 +1,11 @@
+/* 教学说明 8.10 · 青纹生长 · GPU Ping-Pong 反应扩散
+ * 原理：Gray–Scott 方程使用邻域拉普拉斯扩散和局部反应项更新两种浓度，读写纹理交替。
+ * 阅读重点：Gray-Scott / ping-pong
+ * 验证：参数组变化产生不同纹样，暂停后状态不再演化。
+ */
+'use strict';
+const L=Lab(),P=Pass(L),S=Science8.simulation(L,P,192),{control,select,run}=L;const preset=select('参数组',['迷宫纹','斑点纹','自定义']),feed=control('自定义 Feed',.01,.08,.001,.035),kill=control('自定义 Kill',.035,.075,.001,.06),steps=control('迭代 / 帧',1,24,1,10),mode=select('显示通道',['青金浓度','A 浓度','B 浓度']);const state=S.pair(),H=S.header;
+const seed=P.shader(H+`void main(){vec2 p=uv-.5;float a=0.;for(int i=0;i<9;i++){float t=float(i)*6.283185/9.;vec2 q=p-.17*vec2(cos(t),sin(t));a=max(a,1.-smoothstep(.025,.041,length(q)));}a=max(a,1.-smoothstep(.04,.055,length(p)));float noise=fract(sin(dot(floor(uv*res),vec2(12.9898,78.233)))*43758.5453);frag=vec4(1.-a*.5,.25*a+noise*.018,0,1);}`);
+const update=P.shader(H+`uniform sampler2D state;uniform float feed,kill;vec2 sampleAt(vec2 d){return texture(state,fract(uv+d/res)).rg;}void main(){vec2 c=sampleAt(vec2(0)),lap=-c;lap+=.2*(sampleAt(vec2(1,0))+sampleAt(vec2(-1,0))+sampleAt(vec2(0,1))+sampleAt(vec2(0,-1)));lap+=.05*(sampleAt(vec2(1,1))+sampleAt(vec2(-1,1))+sampleAt(vec2(1,-1))+sampleAt(vec2(-1,-1)));float r=c.x*c.y*c.y;vec2 change=vec2(lap.x-r+feed*(1.-c.x),.5*lap.y+r-(kill+feed)*c.y);frag=vec4(clamp(c+change,0.,1.),0,1);}`);
+const display=P.shader(H+`uniform sampler2D image;uniform float mode;void main(){vec2 c=texture(image,uv).rg;float b=smoothstep(.035,.32,c.y);vec3 col=mix(vec3(.025,.075,.095),vec3(.13,.63,.55),b);col=mix(col,vec3(.95,.7,.32),smoothstep(.28,.48,c.y));if(mode==1.)col=vec3(c.x);if(mode==2.)col=vec3(c.y);frag=vec4(col,1);}`);
+let prev=-1,k='',count=0;run((t,dt)=>{let f=preset()==='迷宫纹'?.035:preset()==='斑点纹'?.055:feed(),q=preset()==='迷宫纹'?.06:preset()==='斑点纹'?.062:kill(),key=[f,q].join('/');if(prev<0||t<prev||k!==key){S.pass(seed,{}, {},state.read);S.pass(seed,{}, {},state.write);count=0;k=key;}prev=t;if(dt>0)for(let i=0;i<steps();i++){S.update(update,state,{}, {feed:f,kill:q});count++;}P.full(display,{image:state.read.tex},{mode:['青金浓度','A 浓度','B 浓度'].indexOf(mode()),res:[192,192]});return `Gray–Scott · 192² · ${count} 次迭代 · F=${f.toFixed(3)} K=${q.toFixed(3)}`;});

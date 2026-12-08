@@ -1,0 +1,13 @@
+Candy WebGL Study Alpha 5 / 5.0.0
+
+本轮实际执行的检查：
+- 59 节课程均包含 geometry-debug.js，60 个 HTML 页面资源引用无缺失。
+- Node --check：63 项（内联可执行脚本、重写课程脚本、共享模块），全部通过。
+- tools/check_geometry.js：通过实际模块的索引/普通数组、VAO、缓冲快照、矩阵、逆转置法线、静态绘制任务重置、FBO 记录、2D 变换、mat4 实例化、屏幕空间回退断言。
+- tools/check_geometry_ui.py：真实 Chromium DOM 与 Canvas 2D，WebGL API 使用测试替身。五项叠加模式的非透明像素 2454，静态索引绘制、离屏独立预览、重置均通过，无页面 JS 异常。该检查不是 WebGL 实际绘制测试。
+- 4.12 aa-alpha5.js：实际 JS 代码在 Node 调用录制环境执行，再在 Mesa OpenGL ES 3.2 软件驱动重放。正常路径 91 绘制调用、6 着色器、3 程序、4 FBO 检查；无 AA / MSAA / FXAA / resize 各有绘制输出，无 GL 错误。无 MSAA 支持回退路径 91 绘制调用、6 着色器、3 程序、3 FBO 检查，输出正常。对应图片见 previews/alpha5。
+- 4.12 当前 JS 文件未发现 stacks 标识符；Alpha 4 原打包版本的 4.12 新入口也不含该标识符。旧缓存、旧 HTTP 服务目录、旧文件覆盖均是可能原因，不是已确定的用户侧故障根因。
+- Chromium 可启动但真实 WebGL2 getContext 返回 null，因此没有完成所有 59 节的实际浏览器 GPU 渲染验收。4.5 CDN 依赖、真实 ANGLE 扩展、5.5 调试回读、各节实际叠加效果仍需实机验收。建议使用 tools/check_browser.py --channel chrome --geometry。
+- 原 Alpha 1–4 检查记录为历史结果，本轮没有声称重新执行它们的所有渲染检查。
+
+注意：几何调试采用 CPU 投影与 Canvas 2D 叠加，不含深度遮挡，不解释任意 GLSL 代码。详情见 GEOMETRY_DEBUG.md。

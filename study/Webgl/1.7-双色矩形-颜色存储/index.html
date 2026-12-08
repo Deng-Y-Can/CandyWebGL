@@ -1,0 +1,178 @@
+<html>
+
+<head>
+<title>1.7 青铜菱牌 | Candy WebGL</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+<style>
+@import url("candy.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+</style>
+
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+
+   <canvas id="candy"></canvas>
+<div id="uiContainer">
+  <div id="ui">
+    <div id="x"></div>
+    <div id="y"></div>
+    <div id="angle"></div>
+    <div id="scaleX"></div>
+    <div id="scaleY"></div>
+  </div>
+</div>
+
+<script src="candy.js?v=1.0.0"></script>
+<script src="candy_ui.js?v=1.0.0"></script>
+<script src="candy_m.js?v=1.0.0"></script>
+<script>
+/* 教学说明 1.7 · 青铜菱牌
+ * 原理：将颜色用无符号字节存储，启用 normalized 后 GPU 把 0~255 映射到 0~1。
+ * 阅读重点：Uint8Array / UNSIGNED_BYTE
+ * 验证：视觉效果接近浮点颜色，但每个分量只占一个字节。
+ */
+
+"use strict";
+
+var vs = `#version 300 es
+in vec2 a_position;
+in vec4 a_color;
+uniform mat3 u_matrix;
+out vec4 v_color;
+void main() {
+  gl_Position = vec4((u_matrix * vec3(a_position, 1)).xy, 0, 1);
+  v_color = a_color;
+}
+`;
+
+var fs = `#version 300 es
+precision highp float;
+in vec4 v_color;
+out vec4 outColor;
+void main() {
+  outColor = v_color;
+}
+`;
+
+function main() {
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl2");
+  if (!gl) {
+    return;
+  }
+  var program = webglUtils.createProgramFromSources(gl, [vs, fs]);
+  var positionLocation = gl.getAttribLocation(program, "a_position");
+  var colorLocation = gl.getAttribLocation(program, "a_color");
+  var matrixLocation = gl.getUniformLocation(program, "u_matrix");
+  
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  var buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  setGeometry(gl);
+  gl.enableVertexAttribArray(positionLocation);
+  var size = 2;
+  var type = gl.FLOAT;
+  var normalize = false;
+  var stride = 0;
+  var offset = 0;
+  gl.vertexAttribPointer(positionLocation, size, type, normalize, stride, offset);
+
+
+  var buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  setColors(gl);
+  gl.enableVertexAttribArray(colorLocation);
+  var size = 4;
+  var type = gl.UNSIGNED_BYTE;
+  var normalize = true;
+  var stride = 0;
+  var offset = 0;
+  gl.vertexAttribPointer(colorLocation, size, type, normalize, stride, offset);
+
+  var translation = [200, 150];
+  var angleInRadians = 0;
+  var scale = [1, 1];
+  drawScene();
+
+  webglLessonsUI.setupSlider("#x",      {value: translation[0], slide: updatePosition(0), max: gl.canvas.width });
+  webglLessonsUI.setupSlider("#y",      {value: translation[1], slide: updatePosition(1), max: gl.canvas.height});
+  webglLessonsUI.setupSlider("#angle",  {slide: updateAngle, max: 360});
+  webglLessonsUI.setupSlider("#scaleX", {value: scale[0], slide: updateScale(0), min: -5, max: 5, step: 0.01, precision: 2});
+  webglLessonsUI.setupSlider("#scaleY", {value: scale[1], slide: updateScale(1), min: -5, max: 5, step: 0.01, precision: 2});
+
+  function updatePosition(index) {
+    return function(event, ui) {
+      translation[index] = ui.value;
+      drawScene();
+    };
+  }
+
+  function updateAngle(event, ui) {
+    var angleInDegrees = 360 - ui.value;
+    angleInRadians = angleInDegrees * Math.PI / 180;
+    drawScene();
+  }
+
+  function updateScale(index) {
+    return function(event, ui) {
+      scale[index] = ui.value;
+      drawScene();
+    };
+  }
+
+  function drawScene() {
+    webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(program);
+    gl.bindVertexArray(vao);
+
+    var matrix = m3.projection(gl.canvas.clientWidth, gl.canvas.clientHeight);
+    matrix = m3.translate(matrix, translation[0], translation[1]);
+    matrix = m3.rotate(matrix, angleInRadians);
+    matrix = m3.scale(matrix, scale[0], scale[1]);
+    gl.uniformMatrix3fv(matrixLocation, false, matrix);
+
+    var offset = 0;
+    var count = 6;
+    gl.drawArrays(gl.TRIANGLES, offset, count);
+  }
+}
+
+
+function setGeometry(gl) {
+  // Candy 汉字笔画网格：共面区域分割，立体网格只保留外侧面。
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    0, -110, 140, 0, -140, 0, 140, 0, -140, 0, 0, 110
+  ]), gl.STATIC_DRAW);
+}
+
+function setColors(gl) {
+  // Candy 汉字笔画网格：共面区域分割，立体网格只保留外侧面。
+  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array([
+    32, 125, 112, 255, 32, 125, 112, 255, 32, 125, 112, 255,
+    186, 121, 57, 255, 186, 121, 57, 255, 186, 121, 57, 255
+  ]), gl.STATIC_DRAW);
+}
+
+main();
+
+</script>
+<details id="candy-lesson"><summary>1.7 · 青铜菱牌｜学习提示</summary><p><b>知识点：</b>Uint8Array 与归一化属性</p><p><b>动手实验：</b>比较与浮点颜色相同的视觉效果及存储占用。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../1.6-渐变双色矩形/index.html?v=1.0.0">上一节</a><a href="../1.8-2D纹理/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

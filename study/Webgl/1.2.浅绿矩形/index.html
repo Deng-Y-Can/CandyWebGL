@@ -1,0 +1,113 @@
+<html>
+
+<head>
+<title>1.2 朱印矩形 | Candy WebGL</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+<style>
+@import url("candy.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+</style>
+
+<script src="candy.js?v=1.0.0"></script>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+
+    <canvas id="candy"></canvas>
+    <script type="text/javascript">
+/* 教学说明 1.2 · 朱印矩形
+ * 原理：矩形由两个三角形拼成，像素位置先除以画布分辨率，再映射到 [-1,1]，并翻转 Y 轴。
+ * 阅读重点：u_resolution / gl.TRIANGLES
+ * 验证：相同像素坐标在窗口变化后仍对应像素位置；共享边无裂缝。
+ */
+
+"use strict";
+
+var vertexShaderSource = `#version 300 es
+in vec2 a_position;
+uniform vec2 u_resolution;
+
+void main() {
+  
+  vec2 zeroToOne = a_position / u_resolution;
+  vec2 zeroToTwo = zeroToOne * 2.0;
+  vec2 clipSpace = zeroToTwo - 1.0;
+  //gl_Position = vec4(clipSpace, 0, 1);//+Y???
+  gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);//??y??,+Y???,?????
+}
+`;
+
+var fragmentShaderSource = `#version 300 es
+precision highp float;
+out vec4 outColor;
+
+void main() {
+  outColor = vec4(0.73, 0.23, 0.19, 1);
+}
+`;
+
+function main() {
+  
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl2");
+  if (!gl) {
+    return;
+  }
+
+
+  var program = webglUtils.createProgramFromSources(gl, [vertexShaderSource, fragmentShaderSource]);
+  var positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+  var resolutionUniformLocation = gl.getUniformLocation(program, "u_resolution");
+  //??????
+  var positionBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  var positions = [90, 65, 370, 65, 90, 260, 90, 260, 370, 65, 370, 260];
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(positionAttributeLocation);
+  var size = 2;          
+  var type = gl.FLOAT;   
+  var normalize = false; 
+  var stride = 0;        
+  var offset = 0;        
+  gl.vertexAttribPointer(
+      positionAttributeLocation, size, type, normalize, stride, offset);
+
+  webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+  //?????
+  gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+  //????
+  gl.clearColor(0, 0, 0, 0);
+  //???????????
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.useProgram(program);
+  gl.bindVertexArray(vao);
+  gl.uniform2f(resolutionUniformLocation, gl.canvas.width, gl.canvas.height);
+
+  var primitiveType = gl.TRIANGLES;
+  var offset = 0;
+  var count = 6;
+  gl.drawArrays(primitiveType, offset, count);
+}
+
+main();
+
+
+</script>
+<details id="candy-lesson"><summary>1.2 · 朱印矩形｜学习提示</summary><p><b>知识点：</b>像素坐标与两个三角形</p><p><b>动手实验：</b>改变顶点像素位置，观察屏幕坐标转换。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../1.1.矩形框/index.html?v=1.0.0">上一节</a><a href="../1.3.随机多矩形与三角形/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

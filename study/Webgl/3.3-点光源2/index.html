@@ -1,0 +1,439 @@
+<!doctype html>
+<html>
+
+<head>
+<meta charset="utf-8">
+<title>3.3 琉璃印章 | Candy WebGL</title>
+
+<style>
+@import url("./webgl-tutorials.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+</style>
+
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+<canvas id="candy"></canvas>
+<div id="uiContainer">	
+  <div id="ui">
+    <div id="fRotation"></div>
+    <div id="shininess"></div>
+  </div>
+</div>
+<script  id="vertex-shader-3d" type="x-shader/x-vertex">
+attribute vec4 a_position;
+attribute vec3 a_normal;
+uniform vec3 u_lightWorldPosition;
+uniform vec3 u_viewWorldPosition;
+uniform mat4 u_world;
+uniform mat4 u_worldViewProjection;
+uniform mat4 u_worldInverseTranspose;
+varying vec3 v_normal;
+varying vec3 v_surfaceToLight;
+varying vec3 v_surfaceToView;
+
+void main() {
+  gl_Position = u_worldViewProjection * a_position;
+  v_normal = mat3(u_worldInverseTranspose) * a_normal;
+  vec3 surfaceWorldPosition = (u_world * a_position).xyz;
+  v_surfaceToLight = u_lightWorldPosition - surfaceWorldPosition;
+  v_surfaceToView = normalize(u_viewWorldPosition - surfaceWorldPosition);
+}
+</script>
+<script  id="fragment-shader-3d" type="x-shader/x-fragment">
+precision mediump float;
+varying vec3 v_normal;
+varying vec3 v_surfaceToLight;
+varying vec3 v_surfaceToView;
+uniform vec4 u_color;
+uniform float u_shininess;
+uniform vec3 u_lightColor;
+uniform vec3 u_specularColor;
+
+void main() {
+  vec3 normal = normalize(v_normal);
+  vec3 surfaceToLightDirection = normalize(v_surfaceToLight);
+  vec3 surfaceToViewDirection = normalize(v_surfaceToView);
+  vec3 halfVector = normalize(surfaceToLightDirection + surfaceToViewDirection);
+
+  float light = dot(normal, surfaceToLightDirection);
+  float specular = 0.0;
+  if (light > 0.0) {
+    specular = pow(dot(normal, halfVector), u_shininess);
+  }
+
+  gl_FragColor = u_color;
+  gl_FragColor.rgb *= light * u_lightColor;
+  gl_FragColor.rgb += specular * u_specularColor;
+}
+</script>
+<script src="webgl-utils.js?v=1.0.0"></script>
+<script src="webgl-lessons-ui.js?v=1.0.0"></script>
+<script src="m4.js?v=1.0.0"></script>
+<script>
+/* 教学说明 3.3 · 琉璃印章
+ * 原理：漫反射与镜面反射共同决定颜色，高光指数影响反射亮斑的集中程度。
+ * 阅读重点：shininess / pow
+ * 验证：高光随观察角度移动，指数增大时更集中。
+ */
+
+"use strict";
+
+function main() {
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl");
+  if (!gl) {
+    return;
+  }
+
+  var program = webglUtils.createProgramFromScripts(gl, ["vertex-shader-3d", "fragment-shader-3d"]);
+  var positionLocation = gl.getAttribLocation(program, "a_position");
+  var normalLocation = gl.getAttribLocation(program, "a_normal");
+  var worldViewProjectionLocation = gl.getUniformLocation(program, "u_worldViewProjection");
+  var worldInverseTransposeLocation = gl.getUniformLocation(program, "u_worldInverseTranspose");
+  var colorLocation = gl.getUniformLocation(program, "u_color");
+  var shininessLocation = gl.getUniformLocation(program, "u_shininess");
+  var lightWorldPositionLocation =
+      gl.getUniformLocation(program, "u_lightWorldPosition");
+  var viewWorldPositionLocation =
+      gl.getUniformLocation(program, "u_viewWorldPosition");
+  var worldLocation =
+      gl.getUniformLocation(program, "u_world");
+  var lightColorLocation =
+      gl.getUniformLocation(program, "u_lightColor");
+  var specularColorLocation =
+      gl.getUniformLocation(program, "u_specularColor");
+
+  var positionBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  setGeometry(gl);
+  var normalBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+  setNormals(gl);
+
+  function radToDeg(r) {
+    return r * 180 / Math.PI;
+  }
+
+  function degToRad(d) {
+    return d * Math.PI / 180;
+  }
+
+  var fieldOfViewRadians = degToRad(60);
+  var fRotationRadians = 0;
+  var shininess = 150;
+
+  drawScene();
+
+  webglLessonsUI.setupSlider("#fRotation", {value: radToDeg(fRotationRadians), slide: updateRotation, min: -360, max: 360});
+  webglLessonsUI.setupSlider("#shininess", {value: shininess, slide: updateShininess, min: 1, max: 300});
+
+  function updateRotation(event, ui) {
+    fRotationRadians = degToRad(ui.value);
+    drawScene();
+  }
+
+  function updateShininess(event, ui) {
+    shininess = ui.value;
+    drawScene();
+  }
+
+  function drawScene() {
+    webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(program);
+
+    gl.enableVertexAttribArray(positionLocation);
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    var size = 3;          
+    var type = gl.FLOAT;   
+    var normalize = false; 
+    var stride = 0;        
+    var offset = 0;        
+    gl.vertexAttribPointer(
+        positionLocation, size, type, normalize, stride, offset);
+
+    gl.enableVertexAttribArray(normalLocation);
+    gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+    var size = 3;          
+    var type = gl.FLOAT;   
+    var normalize = false; 
+    var stride = 0;        
+    var offset = 0;        
+    gl.vertexAttribPointer(
+        normalLocation, size, type, normalize, stride, offset);
+
+    var aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
+    var zNear = 1;
+    var zFar = 2000;
+    var projectionMatrix = m4.perspective(fieldOfViewRadians, aspect, zNear, zFar);
+    var camera = [100, 150, 200];
+    var target = [0, 35, 0];
+    var up = [0, 1, 0];
+    var cameraMatrix = m4.lookAt(camera, target, up);
+
+    var viewMatrix = m4.inverse(cameraMatrix);
+    var viewProjectionMatrix = m4.multiply(projectionMatrix, viewMatrix);
+    var worldMatrix = m4.yRotation(fRotationRadians);
+    var worldViewProjectionMatrix = m4.multiply(viewProjectionMatrix, worldMatrix);
+    var worldInverseMatrix = m4.inverse(worldMatrix);
+    var worldInverseTransposeMatrix = m4.transpose(worldInverseMatrix);
+    gl.uniformMatrix4fv(worldViewProjectionLocation, false, worldViewProjectionMatrix);
+    gl.uniformMatrix4fv(worldInverseTransposeLocation, false, worldInverseTransposeMatrix);
+    gl.uniformMatrix4fv(worldLocation, false, worldMatrix);
+    gl.uniform4fv(colorLocation, [0.16, 0.55, 0.75, 1]); // green
+    gl.uniform3fv(lightWorldPositionLocation, [20, 30, 60]);
+    gl.uniform3fv(viewWorldPositionLocation, camera);
+    gl.uniform1f(shininessLocation, shininess);
+    gl.uniform3fv(lightColorLocation, m4.normalize([1, 0.6, 0.6]));  // red light
+    gl.uniform3fv(specularColorLocation, m4.normalize([1, 0.2, 0.2]));  // red light
+
+    var primitiveType = gl.TRIANGLES;
+    var offset = 0;
+    var count = 420;
+    gl.drawArrays(primitiveType, offset, count);
+  }
+}
+
+function setGeometry(gl) {
+  // Candy 汉字笔画网格：共面区域分割，立体网格只保留外侧面。
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -55, -36, 16.0, -55, -52, 16.0, -46, -52, 16.0, -55, -36, 16.0,
+    -46, -52, 16.0, -46, -36, 16.0, -55, -36, -16.0, -46, -36, -16.0,
+    -46, -52, -16.0, -55, -36, -16.0, -46, -52, -16.0, -55, -52, -16.0,
+    -55, -36, 16.0, -55, -36, -16.0, -55, -52, -16.0, -55, -36, 16.0,
+    -55, -52, -16.0, -55, -52, 16.0, -55, -36, 16.0, -46, -36, 16.0,
+    -46, -36, -16.0, -55, -36, 16.0, -46, -36, -16.0, -55, -36, -16.0,
+    -55, -52, 16.0, -55, -52, -16.0, -46, -52, -16.0, -55, -52, 16.0,
+    -46, -52, -16.0, -46, -52, 16.0, -46, 52, 16.0, -46, 36, 16.0,
+    -37, 36, 16.0, -46, 52, 16.0, -37, 36, 16.0, -37, 52, 16.0,
+    -46, 52, -16.0, -37, 52, -16.0, -37, 36, -16.0, -46, 52, -16.0,
+    -37, 36, -16.0, -46, 36, -16.0, -46, 52, 16.0, -46, 52, -16.0,
+    -46, 36, -16.0, -46, 52, 16.0, -46, 36, -16.0, -46, 36, 16.0,
+    -46, 52, 16.0, -37, 52, 16.0, -37, 52, -16.0, -46, 52, 16.0,
+    -37, 52, -16.0, -46, 52, -16.0, -46, 36, 16.0, -46, 36, -16.0,
+    -37, 36, -16.0, -46, 36, 16.0, -37, 36, -16.0, -37, 36, 16.0,
+    -46, -36, 16.0, -46, -52, 16.0, -37, -52, 16.0, -46, -36, 16.0,
+    -37, -52, 16.0, -37, -36, 16.0, -46, -36, -16.0, -37, -36, -16.0,
+    -37, -52, -16.0, -46, -36, -16.0, -37, -52, -16.0, -46, -52, -16.0,
+    -46, -36, 16.0, -37, -36, 16.0, -37, -36, -16.0, -46, -36, 16.0,
+    -37, -36, -16.0, -46, -36, -16.0, -46, -52, 16.0, -46, -52, -16.0,
+    -37, -52, -16.0, -46, -52, 16.0, -37, -52, -16.0, -37, -52, 16.0,
+    -37, 52, 16.0, -37, 36, 16.0, -8, 36, 16.0, -37, 52, 16.0,
+    -8, 36, 16.0, -8, 52, 16.0, -37, 52, -16.0, -8, 52, -16.0,
+    -8, 36, -16.0, -37, 52, -16.0, -8, 36, -16.0, -37, 36, -16.0,
+    -37, 52, 16.0, -8, 52, 16.0, -8, 52, -16.0, -37, 52, 16.0,
+    -8, 52, -16.0, -37, 52, -16.0, -37, 36, 16.0, -37, 36, -16.0,
+    -8, 36, -16.0, -37, 36, 16.0, -8, 36, -16.0, -8, 36, 16.0,
+    -37, 9, 16.0, -37, -7, 16.0, -8, -7, 16.0, -37, 9, 16.0,
+    -8, -7, 16.0, -8, 9, 16.0, -37, 9, -16.0, -8, 9, -16.0,
+    -8, -7, -16.0, -37, 9, -16.0, -8, -7, -16.0, -37, -7, -16.0,
+    -37, 9, 16.0, -37, 9, -16.0, -37, -7, -16.0, -37, 9, 16.0,
+    -37, -7, -16.0, -37, -7, 16.0, -37, 9, 16.0, -8, 9, 16.0,
+    -8, 9, -16.0, -37, 9, 16.0, -8, 9, -16.0, -37, 9, -16.0,
+    -37, -7, 16.0, -37, -7, -16.0, -8, -7, -16.0, -37, -7, 16.0,
+    -8, -7, -16.0, -8, -7, 16.0, -37, -36, 16.0, -37, -52, 16.0,
+    -8, -52, 16.0, -37, -36, 16.0, -8, -52, 16.0, -8, -36, 16.0,
+    -37, -36, -16.0, -8, -36, -16.0, -8, -52, -16.0, -37, -36, -16.0,
+    -8, -52, -16.0, -37, -52, -16.0, -37, -36, 16.0, -8, -36, 16.0,
+    -8, -36, -16.0, -37, -36, 16.0, -8, -36, -16.0, -37, -36, -16.0,
+    -37, -52, 16.0, -37, -52, -16.0, -8, -52, -16.0, -37, -52, 16.0,
+    -8, -52, -16.0, -8, -52, 16.0, -8, 52, 16.0, -8, 36, 16.0,
+    8, 36, 16.0, -8, 52, 16.0, 8, 36, 16.0, 8, 52, 16.0,
+    -8, 52, -16.0, 8, 52, -16.0, 8, 36, -16.0, -8, 52, -16.0,
+    8, 36, -16.0, -8, 36, -16.0, -8, 52, 16.0, 8, 52, 16.0,
+    8, 52, -16.0, -8, 52, 16.0, 8, 52, -16.0, -8, 52, -16.0,
+    -8, 36, 16.0, -8, 9, 16.0, 8, 9, 16.0, -8, 36, 16.0,
+    8, 9, 16.0, 8, 36, 16.0, -8, 36, -16.0, 8, 36, -16.0,
+    8, 9, -16.0, -8, 36, -16.0, 8, 9, -16.0, -8, 9, -16.0,
+    -8, 36, 16.0, -8, 36, -16.0, -8, 9, -16.0, -8, 36, 16.0,
+    -8, 9, -16.0, -8, 9, 16.0, 8, 36, 16.0, 8, 9, 16.0,
+    8, 9, -16.0, 8, 36, 16.0, 8, 9, -16.0, 8, 36, -16.0,
+    -8, 9, 16.0, -8, -7, 16.0, 8, -7, 16.0, -8, 9, 16.0,
+    8, -7, 16.0, 8, 9, 16.0, -8, 9, -16.0, 8, 9, -16.0,
+    8, -7, -16.0, -8, 9, -16.0, 8, -7, -16.0, -8, -7, -16.0,
+    -8, -7, 16.0, -8, -36, 16.0, 8, -36, 16.0, -8, -7, 16.0,
+    8, -36, 16.0, 8, -7, 16.0, -8, -7, -16.0, 8, -7, -16.0,
+    8, -36, -16.0, -8, -7, -16.0, 8, -36, -16.0, -8, -36, -16.0,
+    -8, -7, 16.0, -8, -7, -16.0, -8, -36, -16.0, -8, -7, 16.0,
+    -8, -36, -16.0, -8, -36, 16.0, 8, -7, 16.0, 8, -36, 16.0,
+    8, -36, -16.0, 8, -7, 16.0, 8, -36, -16.0, 8, -7, -16.0,
+    -8, -36, 16.0, -8, -52, 16.0, 8, -52, 16.0, -8, -36, 16.0,
+    8, -52, 16.0, 8, -36, 16.0, -8, -36, -16.0, 8, -36, -16.0,
+    8, -52, -16.0, -8, -36, -16.0, 8, -52, -16.0, -8, -52, -16.0,
+    -8, -52, 16.0, -8, -52, -16.0, 8, -52, -16.0, -8, -52, 16.0,
+    8, -52, -16.0, 8, -52, 16.0, 8, 52, 16.0, 8, 36, 16.0,
+    37, 36, 16.0, 8, 52, 16.0, 37, 36, 16.0, 37, 52, 16.0,
+    8, 52, -16.0, 37, 52, -16.0, 37, 36, -16.0, 8, 52, -16.0,
+    37, 36, -16.0, 8, 36, -16.0, 8, 52, 16.0, 37, 52, 16.0,
+    37, 52, -16.0, 8, 52, 16.0, 37, 52, -16.0, 8, 52, -16.0,
+    8, 36, 16.0, 8, 36, -16.0, 37, 36, -16.0, 8, 36, 16.0,
+    37, 36, -16.0, 37, 36, 16.0, 8, 9, 16.0, 8, -7, 16.0,
+    37, -7, 16.0, 8, 9, 16.0, 37, -7, 16.0, 37, 9, 16.0,
+    8, 9, -16.0, 37, 9, -16.0, 37, -7, -16.0, 8, 9, -16.0,
+    37, -7, -16.0, 8, -7, -16.0, 37, 9, 16.0, 37, -7, 16.0,
+    37, -7, -16.0, 37, 9, 16.0, 37, -7, -16.0, 37, 9, -16.0,
+    8, 9, 16.0, 37, 9, 16.0, 37, 9, -16.0, 8, 9, 16.0,
+    37, 9, -16.0, 8, 9, -16.0, 8, -7, 16.0, 8, -7, -16.0,
+    37, -7, -16.0, 8, -7, 16.0, 37, -7, -16.0, 37, -7, 16.0,
+    8, -36, 16.0, 8, -52, 16.0, 37, -52, 16.0, 8, -36, 16.0,
+    37, -52, 16.0, 37, -36, 16.0, 8, -36, -16.0, 37, -36, -16.0,
+    37, -52, -16.0, 8, -36, -16.0, 37, -52, -16.0, 8, -52, -16.0,
+    8, -36, 16.0, 37, -36, 16.0, 37, -36, -16.0, 8, -36, 16.0,
+    37, -36, -16.0, 8, -36, -16.0, 8, -52, 16.0, 8, -52, -16.0,
+    37, -52, -16.0, 8, -52, 16.0, 37, -52, -16.0, 37, -52, 16.0,
+    37, 52, 16.0, 37, 36, 16.0, 46, 36, 16.0, 37, 52, 16.0,
+    46, 36, 16.0, 46, 52, 16.0, 37, 52, -16.0, 46, 52, -16.0,
+    46, 36, -16.0, 37, 52, -16.0, 46, 36, -16.0, 37, 36, -16.0,
+    46, 52, 16.0, 46, 36, 16.0, 46, 36, -16.0, 46, 52, 16.0,
+    46, 36, -16.0, 46, 52, -16.0, 37, 52, 16.0, 46, 52, 16.0,
+    46, 52, -16.0, 37, 52, 16.0, 46, 52, -16.0, 37, 52, -16.0,
+    37, 36, 16.0, 37, 36, -16.0, 46, 36, -16.0, 37, 36, 16.0,
+    46, 36, -16.0, 46, 36, 16.0, 37, -36, 16.0, 37, -52, 16.0,
+    46, -52, 16.0, 37, -36, 16.0, 46, -52, 16.0, 46, -36, 16.0,
+    37, -36, -16.0, 46, -36, -16.0, 46, -52, -16.0, 37, -36, -16.0,
+    46, -52, -16.0, 37, -52, -16.0, 37, -36, 16.0, 46, -36, 16.0,
+    46, -36, -16.0, 37, -36, 16.0, 46, -36, -16.0, 37, -36, -16.0,
+    37, -52, 16.0, 37, -52, -16.0, 46, -52, -16.0, 37, -52, 16.0,
+    46, -52, -16.0, 46, -52, 16.0, 46, -36, 16.0, 46, -52, 16.0,
+    55, -52, 16.0, 46, -36, 16.0, 55, -52, 16.0, 55, -36, 16.0,
+    46, -36, -16.0, 55, -36, -16.0, 55, -52, -16.0, 46, -36, -16.0,
+    55, -52, -16.0, 46, -52, -16.0, 55, -36, 16.0, 55, -52, 16.0,
+    55, -52, -16.0, 55, -36, 16.0, 55, -52, -16.0, 55, -36, -16.0,
+    46, -36, 16.0, 55, -36, 16.0, 55, -36, -16.0, 46, -36, 16.0,
+    55, -36, -16.0, 46, -36, -16.0, 46, -52, 16.0, 46, -52, -16.0,
+    55, -52, -16.0, 46, -52, 16.0, 55, -52, -16.0, 55, -52, 16.0
+  ]), gl.STATIC_DRAW);
+}
+
+function setNormals(gl) {
+  // Candy 汉字笔画网格：共面区域分割，立体网格只保留外侧面。
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0,
+    -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, -1, 0, 0, -1, 0, 0,
+    -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0,
+    -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0,
+    -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0,
+    1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0,
+    -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0,
+    1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 1, 0, 0, 1, 0, 0,
+    1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+    1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, 1,
+    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+    0, 0, -1, 0, 0, -1, 1, 0, 0, 1, 0, 0,
+    1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+    0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0,
+    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0
+  ]), gl.STATIC_DRAW);
+}
+
+main();
+
+</script>
+<details id="candy-lesson"><summary>3.3 · 琉璃印章｜学习提示</summary><p><b>知识点：</b>彩色点光与高光</p><p><b>动手实验：</b>调节高光参数，观察反射变化。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../3.2-点光源1/index.html?v=1.0.0">上一节</a><a href="../3.4-聚光灯1/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

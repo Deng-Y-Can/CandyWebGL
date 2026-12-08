@@ -1,0 +1,6 @@
+'use strict';
+importScripts('m4.js?v=1.0.0','../assets/engine9-render.js?v=1.0.0');
+// The classic m4 script exposes m4 on this worker global scope.
+let canvas,renderer,state={count:36,speed:1,time:0,yaw:.6,color:[.25,.66,.58],paused:false},last=performance.now(),frames=0,lastReport=last,stopped=false;
+function frame(){if(stopped)return;try{let now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(!state.paused)state.time+=dt*state.speed;let draws=renderer.draw(state);frames++;if(now-lastReport>=300){postMessage({type:'frame',draws,fps:frames*1000/(now-lastReport),time:state.time});frames=0;lastReport=now;}if(typeof requestAnimationFrame==='function')requestAnimationFrame(frame);else setTimeout(frame,16);}catch(e){stopped=true;postMessage({type:'error',message:e.message});}}
+onmessage=e=>{try{let m=e.data;if(m.type==='init'){canvas=m.canvas;canvas.width=m.width;canvas.height=m.height;Object.assign(state,m.state);renderer=Engine9Render.create(canvas);postMessage({type:'ready'});frame();}else if(m.type==='state')Object.assign(state,m.state);else if(m.type==='resize'){canvas.width=m.width;canvas.height=m.height;}else if(m.type==='stop'){stopped=true;renderer?.dispose();close();}}catch(err){postMessage({type:'error',message:err.message});}};

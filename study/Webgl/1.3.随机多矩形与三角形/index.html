@@ -1,0 +1,152 @@
+<html>
+
+<head>
+<title>1.3 彩纸拼贴 | Candy WebGL</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+<style>
+@import url("candy.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+</style>
+
+<script src="candy.js?v=1.0.0"></script>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+
+    <canvas id="candy"></canvas>
+    <script type="text/javascript">
+/* 教学说明 1.3 · 彩纸拼贴
+ * 原理：每个几何片段使用自己的顶点与颜色 Uniform，循环提交绘制产生不同的空间分布。
+ * 阅读重点：gl.bufferData / gl.uniform4f
+ * 验证：随机数量增加时绘制任务和几何数量相应改变。
+ */
+
+	
+"use strict";
+
+var vertexShaderSource = `#version 300 es
+in vec2 a_position;
+uniform vec2 u_resolution;
+void main() {
+  vec2 zeroToOne = a_position / u_resolution;
+  vec2 zeroToTwo = zeroToOne * 2.0;
+  vec2 clipSpace = zeroToTwo - 1.0;
+  gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);
+}
+`;
+
+var fragmentShaderSource = `#version 300 es
+precision highp float;
+uniform vec4 u_color;
+out vec4 outColor;
+void main() {
+  outColor = u_color;
+}
+`;
+
+function main() {
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl2");
+  if (!gl) {
+    return;
+  }
+  var program = webglUtils.createProgramFromSources(gl,
+      [vertexShaderSource, fragmentShaderSource]);
+
+  var positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+  var resolutionUniformLocation = gl.getUniformLocation(program, "u_resolution");
+  var colorLocation = gl.getUniformLocation(program, "u_color");
+
+  var positionBuffer = gl.createBuffer();
+  var vao = gl.createVertexArray();
+
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(positionAttributeLocation);
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  var size = 2;          
+  var type = gl.FLOAT;   
+  var normalize = false; 
+  var stride = 0;        
+  var offset = 0;        
+  gl.vertexAttribPointer(
+      positionAttributeLocation, size, type, normalize, stride, offset);
+
+  webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+  gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.useProgram(program);
+  gl.bindVertexArray(vao);
+  gl.uniform2f(resolutionUniformLocation, gl.canvas.width, gl.canvas.height);
+  //??????
+  for (var ii = 0; ii < 38; ++ii) {
+    setRectangle(
+        gl, randomInt(220), randomInt(220), randomInt(220), randomInt(220));
+
+    gl.uniform4f(colorLocation, 0.15 + Math.random() * 0.65, 0.35 + Math.random() * 0.5, 0.25 + Math.random() * 0.4, 1);
+    var primitiveType = gl.TRIANGLES;
+    var offset = 0;
+    var count = 6;
+    gl.drawArrays(primitiveType, offset, count);
+    
+  }
+  //???????
+  for (var m = 0; m < 25; ++m) {
+    setTriangle(
+        gl, randomInt(220), randomInt(220), randomInt(220));
+
+    gl.uniform4f(colorLocation, 0.15 + Math.random() * 0.65, 0.35 + Math.random() * 0.5, 0.25 + Math.random() * 0.4, 1);
+    var primitiveType = gl.TRIANGLES;
+    var offset = 0;
+    var count = 3;
+    gl.drawArrays(primitiveType, offset, count);
+    
+  }
+}
+
+function randomInt(range) {
+  return Math.floor(Math.random() * range);
+}
+
+function setRectangle(gl, x, y, width, height) {
+  var x1 = x;
+  var x2 = x + width;
+  var y1 = y;
+  var y2 = y + height;
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+     x1, y1,
+     x2, y1,
+     x1, y2,
+     x1, y2,
+     x2, y1,
+     x2, y2,
+  ]), gl.STATIC_DRAW);
+}
+
+function setTriangle(gl, x, y, z) {
+
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+     x, y,
+     x, z,
+     y, z
+  ]), gl.STATIC_DRAW);
+}
+
+main();
+
+</script>
+<details id="candy-lesson"><summary>1.3 · 彩纸拼贴｜学习提示</summary><p><b>知识点：</b>随机几何与 uniform</p><p><b>动手实验：</b>改变随机数量或色彩范围，观察批量绘制。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../1.2.浅绿矩形/index.html?v=1.0.0">上一节</a><a href="../1.4-渐变三角形/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

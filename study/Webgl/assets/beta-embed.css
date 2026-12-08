@@ -1,0 +1,11 @@
+/* 嵌入模式仅调整布局，独立页面仍保留原有学习提示和导航。 */
+html.candy-embedded #candy-lesson,html.candy-embedded body>header{display:none!important}
+html.candy-embedded body:has(>main>.stage)>main{padding:8px;gap:8px;max-width:none;min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(190px,240px);align-items:start}
+html.candy-embedded body:has(>main>.stage) .stage canvas{height:calc(100vh - 64px);min-height:235px}
+html.candy-embedded body:has(>main>.stage) aside{padding:12px;max-height:calc(100vh - 16px);overflow:auto}
+html.candy-embedded .beta-duplicate{display:none!important}
+html.candy-embedded #candy-geometry:not([open]),html.candy-embedded #candy-shader-inspector:not([open]){display:none!important}
+html.candy-embedded #candy-geometry[open],html.candy-embedded #candy-shader-inspector[open]{max-height:calc(100vh - 20px)}
+html.candy-embedded #candy-geometry summary b,html.candy-embedded #candy-shader-inspector summary b{display:none!important}
+html.candy-embedded #uiContainer{max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:620px){html.candy-embedded body:has(>main>.stage)>main{display:block}html.candy-embedded body:has(>main>.stage) .stage canvas{height:52vh}html.candy-embedded body:has(>main>.stage) aside{max-height:none;margin-top:8px}}

@@ -1,0 +1,253 @@
+<!doctype html>
+<html>
+
+<head>
+<meta charset="utf-8">
+<title>2.3 工字矩阵队列 | Candy WebGL</title>
+
+<style>
+@import url("./candy.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+</style>
+
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+<canvas id="candy"></canvas>
+<div id="uiContainer">
+  <div id="ui">
+    <div id="x"></div>
+    <div id="y"></div>
+    <div id="angle"></div>
+    <div id="scaleX"></div>
+    <div id="scaleY"></div>
+  </div>
+</div>
+<script src="webgl-utils.js?v=1.0.0"></script>
+<script src="webgl-lessons-ui.js?v=1.0.0"></script>
+<script>
+/* 教学说明 2.3 · 工字矩阵队列
+ * 原理：重复累乘矩阵把前一次变换传递给下一次绘制，构成一系列关联图形。
+ * 阅读重点：m3 / matrix
+ * 验证：多次变换效果累积，物体间距和角度随之变化。
+ */
+
+"use strict";
+
+var vertexShaderSource = `#version 300 es
+in vec2 a_position;
+uniform vec2 u_resolution;
+uniform mat3 u_matrix;
+
+void main() {
+  vec2 position = (u_matrix * vec3(a_position, 1)).xy;
+  vec2 zeroToOne = position / u_resolution;
+  vec2 zeroToTwo = zeroToOne * 2.0;
+  vec2 clipSpace = zeroToTwo - 1.0;
+  gl_Position = vec4(clipSpace * vec2(1, -1), 0, 1);
+}
+`;
+
+var fragmentShaderSource = `#version 300 es
+precision highp float;
+uniform vec4 u_color;
+out vec4 outColor;
+
+void main() {
+  outColor = u_color;
+}
+`;
+
+
+function main() {
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl2");
+  if (!gl) {
+    return;
+  }
+
+  var program = webglUtils.createProgramFromSources(gl,
+      [vertexShaderSource, fragmentShaderSource]);
+  var positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+  var resolutionUniformLocation = gl.getUniformLocation(program, "u_resolution");
+  var colorLocation = gl.getUniformLocation(program, "u_color");
+  var matrixLocation = gl.getUniformLocation(program, "u_matrix");
+  var positionBuffer = gl.createBuffer();
+  var vao = gl.createVertexArray();
+
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(positionAttributeLocation);
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  setGeometry(gl);
+
+  var size = 2;          
+  var type = gl.FLOAT;   
+  var normalize = false; 
+  var stride = 0;        
+  var offset = 0;        
+  gl.vertexAttribPointer(
+      positionAttributeLocation, size, type, normalize, stride, offset);
+
+  var translation = [105, 55];
+  var rotationInRadians = -10 * Math.PI / 180;
+  var scale = [0.75, 0.75];
+  var color = [0.10, 0.57, 0.52, 1];
+  drawScene();
+
+  webglLessonsUI.setupSlider("#x",      {value: translation[0], slide: updatePosition(0), max: gl.canvas.width });
+  webglLessonsUI.setupSlider("#y",      {value: translation[1], slide: updatePosition(1), max: gl.canvas.height});
+  webglLessonsUI.setupSlider("#angle",  {value: rotationInRadians * 180 / Math.PI | 0, slide: updateAngle, max: 360});
+  webglLessonsUI.setupSlider("#scaleX", {value: scale[0], slide: updateScale(0), min: -5, max: 5, step: 0.01, precision: 2});
+  webglLessonsUI.setupSlider("#scaleY", {value: scale[1], slide: updateScale(1), min: -5, max: 5, step: 0.01, precision: 2});
+
+  function updatePosition(index) {
+    return function(event, ui) {
+      translation[index] = ui.value;
+      drawScene();
+    };
+  }
+
+  function updateAngle(event, ui) {
+    var angleInDegrees = 360 - ui.value;
+    rotationInRadians = angleInDegrees * Math.PI / 180;
+    drawScene();
+  }
+
+  function updateScale(index) {
+    return function(event, ui) {
+      scale[index] = ui.value;
+      drawScene();
+    };
+  }
+
+  function drawScene() {
+    webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(program);
+    gl.bindVertexArray(vao);
+    gl.uniform2f(resolutionUniformLocation, gl.canvas.width, gl.canvas.height);
+    gl.uniform4fv(colorLocation, color);
+
+    var translationMatrix = m3.translation(translation[0], translation[1]);
+    var rotationMatrix = m3.rotation(rotationInRadians);
+    var scaleMatrix = m3.scaling(scale[0], scale[1]);
+    var matrix = m3.identity();
+    for (var i = 0; i < 4; ++i) {
+      matrix = m3.multiply(matrix, translationMatrix);
+      matrix = m3.multiply(matrix, rotationMatrix);
+      matrix = m3.multiply(matrix, scaleMatrix);
+      gl.uniformMatrix3fv(matrixLocation, false, matrix);
+      var primitiveType = gl.TRIANGLES;
+      var offset = 0;
+      var count = 54;
+      gl.drawArrays(primitiveType, offset, count);
+    }
+  }
+}
+
+function setGeometry(gl) {
+  // Candy 汉字笔画网格：共面区域分割，立体网格只保留外侧面。
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    5, 94, 5, 112, 14, 112, 5, 94, 14, 112, 14, 94,
+    14, 10, 14, 27, 51, 27, 14, 10, 51, 27, 51, 10,
+    14, 94, 14, 112, 51, 112, 14, 94, 51, 112, 51, 94,
+    51, 10, 51, 27, 69, 27, 51, 10, 69, 27, 69, 10,
+    51, 27, 51, 94, 69, 94, 51, 27, 69, 94, 69, 27,
+    51, 94, 51, 112, 69, 112, 51, 94, 69, 112, 69, 94,
+    69, 10, 69, 27, 106, 27, 69, 10, 106, 27, 106, 10,
+    69, 94, 69, 112, 106, 112, 69, 94, 106, 112, 106, 94,
+    106, 94, 106, 112, 115, 112, 106, 94, 115, 112, 115, 94
+  ]), gl.STATIC_DRAW);
+}
+
+
+
+var m3 = {
+  identity: function identity() {
+    return [
+      1, 0, 0,
+      0, 1, 0,
+      0, 0, 1,
+    ];
+  },
+
+  translation: function translation(tx, ty) {
+    return [
+      1, 0, 0,
+      0, 1, 0,
+      tx, ty, 1,
+    ];
+  },
+
+  rotation: function rotation(angleInRadians) {
+    var c = Math.cos(angleInRadians);
+    var s = Math.sin(angleInRadians);
+    return [
+      c, -s, 0,
+      s, c, 0,
+      0, 0, 1,
+    ];
+  },
+
+  scaling: function scaling(sx, sy) {
+    return [
+      sx, 0, 0,
+      0, sy, 0,
+      0, 0, 1,
+    ];
+  },
+
+  multiply: function multiply(a, b) {
+    var a00 = a[0 * 3 + 0];
+    var a01 = a[0 * 3 + 1];
+    var a02 = a[0 * 3 + 2];
+    var a10 = a[1 * 3 + 0];
+    var a11 = a[1 * 3 + 1];
+    var a12 = a[1 * 3 + 2];
+    var a20 = a[2 * 3 + 0];
+    var a21 = a[2 * 3 + 1];
+    var a22 = a[2 * 3 + 2];
+    var b00 = b[0 * 3 + 0];
+    var b01 = b[0 * 3 + 1];
+    var b02 = b[0 * 3 + 2];
+    var b10 = b[1 * 3 + 0];
+    var b11 = b[1 * 3 + 1];
+    var b12 = b[1 * 3 + 2];
+    var b20 = b[2 * 3 + 0];
+    var b21 = b[2 * 3 + 1];
+    var b22 = b[2 * 3 + 2];
+
+    return [
+      b00 * a00 + b01 * a10 + b02 * a20,
+      b00 * a01 + b01 * a11 + b02 * a21,
+      b00 * a02 + b01 * a12 + b02 * a22,
+      b10 * a00 + b11 * a10 + b12 * a20,
+      b10 * a01 + b11 * a11 + b12 * a21,
+      b10 * a02 + b11 * a12 + b12 * a22,
+      b20 * a00 + b21 * a10 + b22 * a20,
+      b20 * a01 + b21 * a11 + b22 * a21,
+      b20 * a02 + b21 * a12 + b22 * a22,
+    ];
+  },
+};
+
+main();
+
+
+</script>
+<details id="candy-lesson"><summary>2.3 · 工字矩阵队列｜学习提示</summary><p><b>知识点：</b>矩阵累乘与重复绘制</p><p><b>动手实验：</b>修改旋转和缩放，观察累积变换。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../2.2-平移旋转缩放/index.html?v=1.0.0">上一节</a><a href="../2.4-三维-字母/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+Candy Alpha 8 — verification (2026-12-08)
+Source: Alpha 7 full tree. 10 new lessons; original 79 retained; versioned links updated.
+
+HTML pages 90 lessons 89 JS checks 99 external [('4.5-Three.js入门', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')] errors []
+
+PASS octree preserves every point exactly once
+PASS octree child containment
+PASS 100 octree queries equal brute force
+PASS six normalized clipping planes
+PASS frustum AABB inside/outside/intersect
+PASS slab parallel / inside / behind
+PASS ray triangle hits known target
+PASS BVH 100 rays agree with brute force nearest hit
+PASS Marching Cubes lookup 256 cases / valid edges
+PASS empty scalar field generates no surface
+PASS sphere surface positions normals and triangle winding
+11/11 independent numerical tests passed
+PASS: indexed/array, VAO, normals, buffer snapshot, frame reset, FBO, draw count
+PASS: pixel coordinates, 2D matrix/rotation/scale
+PASS: mat4 instancing and divisor
+PASS: shader-generated geometry is not invented
+
+Mesa replay (default/alternate/parameters/resize; software, NOT browser):
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 345867008 344528448 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+8.1 calls 303 draws 12 shaders 6 programs 3 FBO checks 0 captures [('default', 289), ('alternate', 2), ('mode2', 247), ('parameter', 289), ('resized', 289)]
+8.2 calls 225 draws 12 shaders 4 programs 2 FBO checks 0 captures [('default', 298), ('alternate', 297), ('mode2', 274), ('parameter', 296), ('resized', 296)]
+8.3 calls 407 draws 33 shaders 6 programs 3 FBO checks 0 captures [('default', 5), ('alternate', 4), ('parameter', 4), ('resized', 4)]
+8.4 calls 19379 draws 2134 shaders 6 programs 3 FBO checks 0 captures [('default', 433), ('alternate', 545), ('mode2', 433), ('parameter', 433), ('resized', 433)]
+8.5 calls 567 draws 43 shaders 6 programs 3 FBO checks 0 captures [('default', 195), ('alternate', 202), ('parameter', 175), ('resized', 175)]
+8.6 calls 311 draws 12 shaders 6 programs 3 FBO checks 0 captures [('default', 2858), ('alternate', 179), ('mode2', 230), ('parameter', 3815), ('resized', 3815)]
+8.7 calls 305 draws 12 shaders 2 programs 1 FBO checks 0 captures [('default', 1873), ('alternate', 1888), ('mode2', 1667), ('parameter', 1912), ('resized', 1912)]
+8.8 calls 288 draws 12 shaders 6 programs 3 FBO checks 0 captures [('default', 7307), ('alternate', 79), ('mode2', 31524), ('parameter', 6696), ('resized', 6696)]
+8.9 calls 5148 draws 268 shaders 22 programs 11 FBO checks 8 captures [('default', 730), ('alternate', 1437), ('mode2', 23), ('mode3', 258), ('parameter', 1084), ('resized', 1280)]
+8.10 calls 2497 draws 142 shaders 10 programs 5 FBO checks 2 captures [('default', 449), ('alternate', 158), ('mode2', 201), ('mode2', 93), ('parameter', 449), ('resized', 397)]
+
+Additional evolved GPU simulation replay:
+init 1 1 5 0x3000
+bind 1
+choose 1 1
+context 414833984 413503424 1 0x3000
+b'OpenGL ES 3.2 Mesa 25.0.7-2'
+8.9 calls 18325 draws 988 shaders 22 programs 11 FBO checks 8 captures [('default', 730), ('evolved', 4158), ('alternate', 9678), ('mode2', 197), ('mode3', 405), ('parameter', 4883), ('resized', 5181)]
+8.10 calls 12728 draws 747 shaders 10 programs 5 FBO checks 2 captures [('default', 449), ('evolved', 355), ('alternate', 158), ('mode2', 201), ('mode2', 93), ('parameter', 449), ('resized', 397)]
+
+Chromium probe:
+WebGL2 available: False
+4.12 unchanged except version references; not re-rendered this round. Three.js original CDN retained. EXT_color_buffer_float required for 8.9 and 8.10; no low-precision fallback.
+51 unique screenshot files plus contact sheet; 8.10 duplicate mode labels overwritten by recorder.

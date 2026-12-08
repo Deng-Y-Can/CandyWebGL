@@ -1,0 +1,155 @@
+<html>
+
+<head>
+<title>1.1 窗棂轮廓 | Candy WebGL</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+<style>
+@import url("./candy.css");
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+</style>
+
+<script src="./candy.js?v=1.0.0"></script>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/release-lifecycle.js?v=1.0.0"></script><script src="../assets/render-diagnostics.js?v=1.0.0"></script>
+<meta name="candy-version" content="1.0.0"><link rel="stylesheet" href="../assets/geometry-debug.css?v=1.0.0"><script src="../assets/geometry-debug.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/shader-inspector.css?v=1.0.0"><script src="../assets/shader-inspector.js?v=1.0.0"></script><link rel="stylesheet" href="../assets/beta-embed.css?v=1.0.0"><script src="../assets/beta-embed.js?v=1.0.0"></script></head>
+
+<body >
+
+    <canvas id="candy"></canvas>
+    <script type="text/javascript">
+/* 教学说明 1.1 · 窗棂轮廓
+ * 原理：顶点直接位于裁剪空间，LINE_LOOP 会连接相邻顶点并闭合首尾；顶点顺序决定轮廓。
+ * 阅读重点：gl.LINE_LOOP / gl.drawArrays
+ * 验证：改变坐标后轮廓会随之变形，首尾仍相连。
+ */
+
+
+   "use strict";
+//?????
+var vertexShaderSource = `#version 300 es
+
+in vec4 a_position;
+void main() {
+
+  gl_Position = a_position;
+}
+`;
+
+//?????
+var fragmentShaderSource = `#version 300 es
+
+precision highp float;
+out vec4 outColor;
+
+void main() {
+  
+  outColor = vec4(0.09, 0.58, 0.53, 1);
+}
+`;
+
+//?????
+function createShader(gl, type, source) {
+  var shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  var success = gl.getShaderParameter(shader, gl.COMPILE_STATUS);
+  if (success) {
+    return shader;
+  }
+
+  console.log(gl.getShaderInfoLog(shader));  
+  gl.deleteShader(shader);
+  return undefined;
+}
+
+//????
+function createProgram(gl, vertexShader, fragmentShader) {
+  var program = gl.createProgram();
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  var success = gl.getProgramParameter(program, gl.LINK_STATUS);
+  if (success) {
+    return program;
+  }
+
+  console.log(gl.getProgramInfoLog(program));  
+  gl.deleteProgram(program);
+  return undefined;
+}
+
+function main() {
+  
+  var canvas = document.querySelector("#candy");
+  var gl = canvas.getContext("webgl2");
+  if (!gl) {
+    return;
+  }
+  
+  var vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
+  var fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
+
+  
+  var program = createProgram(gl, vertexShader, fragmentShader);
+  var positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+
+  //??VBO
+  var positionBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+
+  var positions = [-0.62, -0.42, -0.62, 0.25, -0.45, 0.42, 0.45, 0.42, 0.62, 0.25, 0.62, -0.42, 0.45, -0.56, -0.45, -0.56];
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+  
+  //??VAO
+  var vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(positionAttributeLocation);
+
+  var size = 2;  //??        
+  var type = gl.FLOAT;   
+  var normalize = false; //?????
+  var stride = 0;   //???     
+  var offset = 0; //???     
+  gl.vertexAttribPointer(
+      positionAttributeLocation, size, type, normalize, stride, offset);
+
+  webglUtils.resizeCanvasToDisplaySize(gl.canvas);
+
+  gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  gl.useProgram(program);
+
+  gl.bindVertexArray(vao);
+  //????
+  <!-- gl.POINTS:  -->
+  <!-- gl.LINE_STRIP  -->
+  <!-- gl.LINE_LOOP -->
+  <!-- gl.LINES: -->
+  <!-- gl.TRIANGLE_STRIP -->
+  <!-- gl.TRIANGLE_FAN -->
+  <!-- gl.TRIANGLES-->
+  var primitiveType = gl.LINE_LOOP;
+  var offset = 0;
+  var count = 8;
+  //????
+  gl.drawArrays(primitiveType, offset, count);
+}
+
+main();
+
+</script>
+<details id="candy-lesson"><summary>1.1 · 窗棂轮廓｜学习提示</summary><p><b>知识点：</b>裁剪空间与 LINE_LOOP</p><p><b>动手实验：</b>改变窗棂八个顶点，观察轮廓闭合。</p><nav><a href="../index.html?v=1.0.0">课程目录</a><a href="../1.2.浅绿矩形/index.html?v=1.0.0">下一节</a></nav></details>
+</body>
+
+</html>
