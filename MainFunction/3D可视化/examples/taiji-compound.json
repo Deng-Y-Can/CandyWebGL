@@ -1,0 +1,15 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "taiji",
+  "savedAt": "2026-12-08T08:03:28.099867+00:00",
+  "state": {
+    "x": 35,
+    "y": 20,
+    "z": 10,
+    "mode": "all",
+    "direction": 1,
+    "speed": 60,
+    "light": false
+  }
+}

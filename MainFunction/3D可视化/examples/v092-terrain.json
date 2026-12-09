@@ -1,0 +1,19 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "terrain",
+  "state": {
+    "mode": "island",
+    "seed": 2026,
+    "resolution": 96,
+    "roughness": 1.35,
+    "sea": 0,
+    "wire": false,
+    "water": true,
+    "playing": true,
+    "x": 0.36,
+    "y": 0.35,
+    "distance": 6,
+    "time": 0
+  }
+}

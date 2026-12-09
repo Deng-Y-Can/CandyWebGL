@@ -1,0 +1,20 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "fluid",
+  "state": {
+    "mode": "ink",
+    "resolution": 256,
+    "decay": 0.992,
+    "swirl": 0.24,
+    "iterations": 12,
+    "strength": 1.5,
+    "auto": true,
+    "palette": "cosmic",
+    "playing": true,
+    "x": 0.36,
+    "y": 0.35,
+    "distance": 6,
+    "time": 0
+  }
+}
