@@ -1,0 +1,9 @@
+PASS paused director on-demand draw
+PASS director 24-frame ZIP / CRC / PNG dimensions / restored time
+PASS cancelled sequence restores time and editability
+PASS actual WebM video + audio tracks: vp9 opus 169210
+PASS actual non-silent synthesized audio track
+PASS 4K PNG dimensions
+PASS automatic stop on static scene, silent recording
+PASS actual MP4 encoding: h264
+PASS size validation, no external requests, no page errors

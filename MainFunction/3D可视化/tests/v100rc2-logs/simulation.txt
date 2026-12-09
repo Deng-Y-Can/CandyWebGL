@@ -1,0 +1,6 @@
+NOTE: file:// blocked by test environment; using actual inline resources instead
+PASS: module controls, valid/invalid project restore fluid
+PASS: module controls, valid/invalid project restore physics
+PASS: module controls, valid/invalid project restore terrain
+PASS: module controls, valid/invalid project restore fireworks
+PASS: four new modules, switching, release, no network

@@ -1,0 +1,20 @@
+PASS PNG output / preview restoration: particles
+PASS PNG output / preview restoration: drone
+PASS PNG output / preview restoration: lab
+PASS PNG output / preview restoration: director
+PASS PNG output / preview restoration: poetry
+PASS PNG output / preview restoration: universe
+PASS PNG output / preview restoration: geometry
+PASS PNG output / preview restoration: shader
+PASS PNG output / preview restoration: fluid
+PASS PNG output / preview restoration: physics
+PASS PNG output / preview restoration: terrain
+PASS PNG output / preview restoration: fireworks
+PASS PNG output / preview restoration: taiji
+PASS PNG output / preview restoration: music
+PASS actual WebM video + audio tracks: vp9 opus 202756
+PASS actual non-silent synthesized audio track
+PASS 4K PNG dimensions
+PASS automatic stop on static scene, silent recording
+PASS actual MP4 encoding: h264
+PASS size validation, no external requests, no page errors

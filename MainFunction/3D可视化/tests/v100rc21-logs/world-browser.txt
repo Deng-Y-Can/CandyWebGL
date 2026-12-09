@@ -1,0 +1,4 @@
+PASS same framebuffer, shared depth, mesh, points and text world composition through application
+PASS world transform editing, camera editing, save and undo/redo
+PASS world composition PNG encoding and preview restore (mock rendering)
+PASS world composition UI, no errors or external requests

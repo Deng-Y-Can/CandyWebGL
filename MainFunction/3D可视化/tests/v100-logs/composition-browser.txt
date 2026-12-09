@@ -1,0 +1,4 @@
+PASS capture two modules, layers, undo/redo, timeline, self-contained JSON
+PASS actual combination PNG encoding (mock render)
+PASS actual 24-frame composition ZIP encoding / CRC / manifest (mock render)
+PASS import example, reopen original module, update linked asset, release iframe, no page errors or network

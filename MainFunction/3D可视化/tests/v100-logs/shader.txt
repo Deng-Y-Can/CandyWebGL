@@ -1,0 +1,2 @@
+NOTE: file:// blocked by test environment; using actual inline resources instead
+PASS: shader presets, invalid compile rollback, program count, invalid import, HDR fallback, off/global modes, draft restoration, module switching and zero network

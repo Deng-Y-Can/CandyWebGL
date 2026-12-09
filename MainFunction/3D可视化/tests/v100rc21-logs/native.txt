@@ -1,0 +1,15 @@
+NOTE: file:// blocked by test environment; using actual inline resources instead
+PASS (test-double): particles offline entry, actual render commands, capture/restore
+PASS (test-double): drone offline entry, actual render commands, capture/restore
+PASS: nine geometry sources, transparent PNG, OBJ, GLB, glTF/BIN, invalid asset rollback
+PASS (test-double): lab offline entry, actual render commands, capture/restore
+PASS (test-double): director offline entry, actual render commands, capture/restore
+PASS (test-double): universe offline entry, actual render commands, capture/restore
+PASS (test-double): taiji offline entry, actual render commands, capture/restore
+PASS: old poetry project, six layouts, four materials, six animations, three cameras, text editing, bloom FBO toggle and invalid state rollback
+PASS (test-double): poetry offline entry, actual render commands, capture/restore
+PASS (test-double): geometry offline entry, actual render commands, capture/restore
+PASS: repeated switch restores saved parameters; one active iframe
+PASS: public frame editor undo/redo and common controls
+PASS: cross-module import, synthetic context recovery, PNG download path, explicit release acknowledgements 19
+PASS: inline resources eight non-audio module routes, zero network requests, no JS errors (test-only WebGL API double)
