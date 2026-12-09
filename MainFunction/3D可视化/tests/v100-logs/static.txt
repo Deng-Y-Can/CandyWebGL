@@ -1,1 +1,0 @@
-PASS: all fourteen modules use shared native WebGL2 core; JS syntax, embedded modules and local runtime dependency audit.

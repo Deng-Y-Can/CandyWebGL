@@ -1,0 +1,30 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "poetry",
+  "state": {
+    "custom": [],
+    "active": 0,
+    "view": {
+      "x": 0.1,
+      "y": 0.0795039,
+      "distance": 30
+    },
+    "auto": true,
+    "art": {
+      "layout": "ribbon",
+      "material": "jade",
+      "animation": "cascade",
+      "camera": "orbit",
+      "font": "serif",
+      "size": 1,
+      "spacing": 1,
+      "speed": 0.65,
+      "duration": 8,
+      "progress": 0,
+      "playing": false,
+      "loop": true
+    },
+    "clock": 0
+  }
+}

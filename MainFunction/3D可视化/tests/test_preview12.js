@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict');global.window=global;for(const f of ['graphics-core','mesh-core','sandbox-core','open-terrain-core','live-core','fluid-core'])require('../shared/'+f+'.js');
+for(const k of ['field-vortex','field-dipole','field-saddle']){const m=StudioSandbox[k]();assert(m.lines&&m.indices.length>500);assert(m.vertices.every(Number.isFinite));assert(m.indices.every(i=>i<m.vertices.length/6));assert.deepEqual(m.vertices,StudioSandbox[k]().vertices);assert(StudioLive.supported({module:'geometry',state:{shape:k}}));for(let i=0;i<m.vertices.length;i+=6)assert(Math.max(...m.vertices.slice(i,i+3).map(Math.abs))<=1.31);}
+assert.notDeepEqual(StudioSandbox['field-vortex']().vertices,StudioSandbox['field-dipole']().vertices);assert.throws(()=>StudioSandbox.vectorField('invalid'));
+assert.equal(StudioOpenTerrain.environment(12,'rain').cloudiness,1);assert.equal(StudioOpenTerrain.environment(12,'snow').cloudiness,.84);assert(StudioOpenTerrain.PRECIP.includes('intensity'));
+for(const k of ['advect','dye','impulse','ink','divergence','pressure','project','display','diagnostic'])assert(StudioFluid.sources[k].includes('obstacleTransform'));
+console.log('PASS P12: vector field topology and determinism, precipitation climate, configurable fluid shader inputs');

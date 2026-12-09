@@ -1,0 +1,25 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "shader",
+  "state": {
+    "source": "// Gray-Scott: visualize current A/B concentrations from Buffer A\nvec3 paint(vec2 uv){vec2 ab=texture(uBuffer,uv).rg;float a=ab.r,b=ab.g;float edge=length(vec2(dFdx(b),dFdy(b)));vec3 base=mix(vec3(.006,.014,.032),vec3(.08,.72,.58),smoothstep(.18,.58,b));base=mix(base,vec3(.98,.46,.16),smoothstep(.42,.78,b)*.72);return (base+vec3(.32,.82,1.)*edge*3.)*uParams.w;}",
+    "preset": "custom",
+    "tone": "aces",
+    "speed": 1,
+    "ev": -0.5,
+    "bloom": 0.55,
+    "threshold": 1,
+    "p0": 1,
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "time": 1.966599999999999,
+    "playing": true,
+    "draft": "// Gray-Scott: visualize current A/B concentrations from Buffer A\nvec3 paint(vec2 uv){vec2 ab=texture(uBuffer,uv).rg;float a=ab.r,b=ab.g;float edge=length(vec2(dFdx(b),dFdy(b)));vec3 base=mix(vec3(.006,.014,.032),vec3(.08,.72,.58),smoothstep(.18,.58,b));base=mix(base,vec3(.98,.46,.16),smoothstep(.42,.78,b)*.72);return (base+vec3(.32,.82,1.)*edge*3.)*uParams.w;}",
+    "feedback": true,
+    "bufferSource": "// Gray-Scott reaction diffusion. Buffer A stores chemical A in R and B in G.\nvec3 paint(vec2 uv){vec2 px=1./uResolution;vec2 ab=texture(uBuffer,uv).rg;float a=ab.r,b=ab.g;if(ab.r+ab.g<.001){a=1.;b=0.;for(int i=0;i<7;i++){float k=float(i);vec2 c=fract(vec2(.17+k*.618,.23+k*.754));if(distance(uv,c)<.014+uParams.z*.004){a=0.;b=1.;}}}else{float la=-a,lb=-b;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){if(x==0&&y==0)continue;float w=(x==0||y==0)?.20:.05;vec2 q=texture(uBuffer,clamp(uv+vec2(float(x),float(y))*px,px*.5,1.-px*.5)).rg;la+=q.r*w;lb+=q.g*w;}float feed=.034+uParams.x*.003,kill=.061+uParams.y*.003,reaction=a*b*b;a=clamp(a+la-reaction+feed*(1.-a),0.,1.);b=clamp(b+.5*lb+reaction-(kill+feed)*b,0.,1.);}return vec3(a,b,1.);}",
+    "bufferDraft": "// Gray-Scott reaction diffusion. Buffer A stores chemical A in R and B in G.\nvec3 paint(vec2 uv){vec2 px=1./uResolution;vec2 ab=texture(uBuffer,uv).rg;float a=ab.r,b=ab.g;if(ab.r+ab.g<.001){a=1.;b=0.;for(int i=0;i<7;i++){float k=float(i);vec2 c=fract(vec2(.17+k*.618,.23+k*.754));if(distance(uv,c)<.014+uParams.z*.004){a=0.;b=1.;}}}else{float la=-a,lb=-b;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){if(x==0&&y==0)continue;float w=(x==0||y==0)?.20:.05;vec2 q=texture(uBuffer,clamp(uv+vec2(float(x),float(y))*px,px*.5,1.-px*.5)).rg;la+=q.r*w;lb+=q.g*w;}float feed=.034+uParams.x*.003,kill=.061+uParams.y*.003,reaction=a*b*b;a=clamp(a+la-reaction+feed*(1.-a),0.,1.);b=clamp(b+.5*lb+reaction-(kill+feed)*b,0.,1.);}return vec3(a,b,1.);}",
+    "feedbackDraft": true
+  }
+}

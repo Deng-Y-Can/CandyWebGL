@@ -1,0 +1,55 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "universe",
+  "savedAt": "2026-12-09T06:00:00Z",
+  "state": {
+    "quality": "medium",
+    "speed": 0.2,
+    "view": {
+      "angleX": 0,
+      "angleY": 0,
+      "cameraX": 0,
+      "cameraY": 0,
+      "cameraZ": 150
+    },
+    "flags": {
+      "autoRotateBtn": false,
+      "toggleStarsBtn": true,
+      "toggleMeteorsBtn": true,
+      "toggleGalaxiesBtn": true,
+      "toggleNebulasBtn": true,
+      "togglePlanetsBtn": true,
+      "toggleCometsBtn": true,
+      "toggleBlackHolesBtn": true,
+      "toggleClustersBtn": true,
+      "toggleDustBtn": true
+    },
+    "mode": "explore",
+    "galaxy": "spiral",
+    "seed": 1289,
+    "focus": 0,
+    "orbits": true,
+    "clock": 0,
+    "explore": {
+      "position": [
+        0,
+        8,
+        85
+      ],
+      "q": [
+        0.046903,
+        0,
+        0,
+        0.9988995
+      ],
+      "speed": 24,
+      "elapsed": 0,
+      "target": "0,0,0:0/p0",
+      "viewMode": "free",
+      "orbitYaw": 0,
+      "orbitPitch": 0.15,
+      "orbitDistance": 5
+    }
+  }
+}

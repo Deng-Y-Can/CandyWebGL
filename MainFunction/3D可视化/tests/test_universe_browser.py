@@ -1,0 +1,15 @@
+"""Chromium UI test with WebGL API test double, not real GPU acceptance."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json,os
+root=Path(__file__).resolve().parents[1]
+mock=(root/'tests/test_simulation_browser.py').read_text().split("MOCK=r'''",1)[1].split("'''",1)[0]
+bundle=(root/'shared/module-bundle.js').read_text();html=json.loads(bundle.split('Object.freeze(',1)[1].rsplit(');',1)[0])['universe']
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1280,'height':800});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html.replace('<head>','<head><script>'+mock+'</script>',1));page.wait_for_function('window.__mockStats?.draws>5',timeout=10000);assert page.locator('#spaceMode').input_value()=='explore';page.wait_for_function('document.querySelector("#exploreTarget").options.length>4')
+ def capture():return page.evaluate('StudioProject.invoke("capture")')
+ orig=capture();page.locator('#exploreJump').click();jumped=capture();assert jumped['explore']['position']!=orig['explore']['position'];page.locator('#exploreView').select_option('cockpit');assert page.locator('#exploreCross').is_visible();page.locator('#exploreView').select_option('chase');page.locator('#exploreView').select_option('orbit');assert capture()['explore']['viewMode']=='orbit';page.locator('#exploreView').select_option('free');page.locator('#space').click(position={'x':360,'y':350});page.keyboard.down('w');page.wait_for_timeout(500);page.keyboard.up('w');assert capture()['explore']['position']!=jumped['explore']['position']
+ page.locator('#exploreMapBtn').click();assert page.locator('#exploreMap').is_visible();page.locator('#exploreStar').select_option(index=80);page.locator('#exploreStarJump').click();assert not page.locator('#exploreMap').is_visible();state=capture();assert page.evaluate('(s)=>StudioProject.invoke("restore",s)',state);restored=capture();assert restored['explore']['target']==state['explore']['target'];assert restored['explore']['position']==state['explore']['position'];bad=json.loads(json.dumps(state));bad['explore']['target']='bad';assert page.evaluate('(s)=>StudioProject.invoke("restore",s).then(()=>false,()=>true)',bad)
+ for mode,example in [('deep','universe-stars.json'),('solar','solar-earth.json')]:
+  s=json.loads((root/'examples'/example).read_text())['state'];assert page.evaluate('(s)=>StudioProject.invoke("restore",s)',s);assert capture()['mode']==mode;assert not page.locator('#explorePanel').is_visible()
+ page.locator('#spaceMode').select_option('explore');page.locator('#seed').fill('42');page.locator('#regen').click();assert capture()['seed']==42;assert capture()['explore']['target']=='0,0,0:0/p0';assert not errors,errors;assert page.evaluate('StudioProject.invoke("release").then(s=>s.contexts===0)');print('PASS: Chromium controls, flight, map, jump, views, new/old save restore, seed reset, release (mock GL)');b.close()

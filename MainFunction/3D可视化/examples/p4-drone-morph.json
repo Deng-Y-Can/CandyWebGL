@@ -1,0 +1,71 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "drone",
+  "state": {
+    "frames": [
+      {
+        "formation": "sphere",
+        "formationCount": 64,
+        "text": "你好\n世界",
+        "size": 80,
+        "lineSpacing": 150,
+        "duration": 4,
+        "startTime": 0,
+        "transitionTime": 1,
+        "density": 4,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "zMode": "random",
+        "zRange": 30,
+        "colorMode": "single",
+        "colors": [
+          "#3b82f6",
+          "#8b5cf6",
+          "#ec4899"
+        ],
+        "gradientType": "linear-x",
+        "trailLength": 3,
+        "flickerIntensity": 0.5
+      },
+      {
+        "formation": "torus",
+        "formationCount": 64,
+        "text": "你好\n世界",
+        "size": 80,
+        "lineSpacing": 150,
+        "duration": 4,
+        "startTime": 2,
+        "transitionTime": 1,
+        "density": 4,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "zMode": "random",
+        "zRange": 30,
+        "colorMode": "single",
+        "colors": [
+          "#3b82f6",
+          "#8b5cf6",
+          "#ec4899"
+        ],
+        "gradientType": "linear-x",
+        "trailLength": 3,
+        "flickerIntensity": 0.5
+      }
+    ],
+    "morph": true,
+    "active": 0,
+    "speed": 1,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "z": 200
+    }
+  }
+}

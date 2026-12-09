@@ -1,0 +1,25 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "shader",
+  "state": {
+    "source": "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}vec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.);float r=length(p),a=atan(p.y,p.x),t=fract(uTime*.12),q=n(p*14.*uParams.x+vec2(t,0));float ring=exp(-pow((r-(.04+t*.65)+.03*(q-.5))*38.,2.));float rays=pow(.5+.5*sin(a*21.+q*9.),5.)*exp(-r*6.)*(1.-t);return (vec3(.012,.018,.04)+ring*(.3+.7*q)*vec3(1.5,.48,.14)+rays*vec3(.4,.9,1.7))*uParams.y*uParams.w;}",
+    "preset": "supernova",
+    "tone": "aces",
+    "speed": 1,
+    "ev": -0.5,
+    "bloom": 0.55,
+    "threshold": 1,
+    "p0": 1,
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "time": 0.4834,
+    "playing": true,
+    "draft": "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}vec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.);float r=length(p),a=atan(p.y,p.x),t=fract(uTime*.12),q=n(p*14.*uParams.x+vec2(t,0));float ring=exp(-pow((r-(.04+t*.65)+.03*(q-.5))*38.,2.));float rays=pow(.5+.5*sin(a*21.+q*9.),5.)*exp(-r*6.)*(1.-t);return (vec3(.012,.018,.04)+ring*(.3+.7*q)*vec3(1.5,.48,.14)+rays*vec3(.4,.9,1.7))*uParams.y*uParams.w;}",
+    "feedback": false,
+    "bufferSource": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "bufferDraft": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "feedbackDraft": false
+  }
+}

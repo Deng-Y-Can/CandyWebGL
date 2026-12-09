@@ -1,0 +1,17 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "geometry",
+  "state": {
+    "shape": "thomas",
+    "palette": "jade",
+    "speed": 0.5,
+    "detail": 4,
+    "wire": false,
+    "playing": true,
+    "x": 0.38,
+    "y": 0.3,
+    "distance": 4.6,
+    "time": 0.8082999999999999
+  }
+}

@@ -1,8 +1,0 @@
-OpenGL ES renderer: llvmpipe (LLVM 19.1.7, 256 bits)
-PASS: migrated particle/drone vertex, fragment and gradient shaders
-PASS: background, point cloud, Taiji, poetry shader compile and link
-PASS: actual Mesa GLES3 Taiji framebuffer has rendered geometry and varying colors
-PASS real GLES3 compositor: normal/add/screen, brightness key, transform, FBO crossfade, actual sample textures
-PASS real shared depth: reversed mesh order pixel-identical; rear particle rejected; front particle visible; transparent background
-PASS actual glyph atlas / vertex data rendered with world depth shader
-PASS actual GLES3 world sample with background composite

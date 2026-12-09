@@ -1,0 +1,25 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "shader",
+  "state": {
+    "preset": "mandelbox",
+    "source": "float foldDE(vec3 p){vec3 z=p;float dr=1.;for(int i=0;i<9;i++){z=clamp(z,-1.,1.)*2.-z;float r2=max(dot(z,z),.00001),k=clamp(1./r2,1.,4.);z*=k;dr*=k;z=z*(-1.65)+p;dr=dr*1.65+1.;}return length(z)/abs(dr);}\nvec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.);float a=uTime*.15;vec3 ro=vec3(4.*sin(a),1.4,4.*cos(a)),fw=normalize(-ro),rt=normalize(cross(fw,vec3(0,1,0))),up=cross(rt,fw),rd=normalize(fw+1.8*(p.x*rt+p.y*up));float t=0.;vec3 c=vec3(.008,.015,.03);for(int i=0;i<96;i++){vec3 q=ro+rd*t;float d=foldDE(q);if(d<.003){vec2 e=vec2(.002,0.);vec3 n=normalize(vec3(foldDE(q+e.xyy)-foldDE(q-e.xyy),foldDE(q+e.yxy)-foldDE(q-e.yxy),foldDE(q+e.yyx)-foldDE(q-e.yyx))+vec3(.00001));float l=max(dot(n,normalize(vec3(.5,.8,.4))),0.);c=mix(vec3(.08,.34,.58),vec3(.9,.48,.12),.5+.5*sin(length(q)*4.))*(.15+l)*(1.-float(i)/120.);break;}t+=max(d*.8,.002);if(t>10.)break;}return c*uParams.w;}",
+    "tone": "aces",
+    "speed": 1,
+    "ev": -0.5,
+    "bloom": 0.55,
+    "threshold": 1,
+    "p0": 1,
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "time": 0.23340000000000005,
+    "playing": true,
+    "draft": "float foldDE(vec3 p){vec3 z=p;float dr=1.;for(int i=0;i<9;i++){z=clamp(z,-1.,1.)*2.-z;float r2=max(dot(z,z),.00001),k=clamp(1./r2,1.,4.);z*=k;dr*=k;z=z*(-1.65)+p;dr=dr*1.65+1.;}return length(z)/abs(dr);}\nvec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.);float a=uTime*.15;vec3 ro=vec3(4.*sin(a),1.4,4.*cos(a)),fw=normalize(-ro),rt=normalize(cross(fw,vec3(0,1,0))),up=cross(rt,fw),rd=normalize(fw+1.8*(p.x*rt+p.y*up));float t=0.;vec3 c=vec3(.008,.015,.03);for(int i=0;i<96;i++){vec3 q=ro+rd*t;float d=foldDE(q);if(d<.003){vec2 e=vec2(.002,0.);vec3 n=normalize(vec3(foldDE(q+e.xyy)-foldDE(q-e.xyy),foldDE(q+e.yxy)-foldDE(q-e.yxy),foldDE(q+e.yyx)-foldDE(q-e.yyx))+vec3(.00001));float l=max(dot(n,normalize(vec3(.5,.8,.4))),0.);c=mix(vec3(.08,.34,.58),vec3(.9,.48,.12),.5+.5*sin(length(q)*4.))*(.15+l)*(1.-float(i)/120.);break;}t+=max(d*.8,.002);if(t>10.)break;}return c*uParams.w;}",
+    "feedback": false,
+    "bufferSource": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "bufferDraft": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "feedbackDraft": false
+  }
+}

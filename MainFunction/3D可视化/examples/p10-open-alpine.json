@@ -1,0 +1,29 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "terrain",
+  "state": {
+    "playing": true,
+    "x": 0.16,
+    "y": 0,
+    "distance": 6,
+    "time": 0.025,
+    "mode": "open",
+    "erosion": 1200,
+    "biome": "alpine",
+    "seed": 2026,
+    "resolution": 48,
+    "roughness": 1.35,
+    "sea": 0,
+    "wire": false,
+    "water": true,
+    "adaptiveLOD": true,
+    "weather": "clear",
+    "hour": 14,
+    "cycle": false,
+    "vegetation": false,
+    "wx": 16,
+    "wz": 0,
+    "alt": 1.4
+  }
+}

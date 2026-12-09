@@ -1,0 +1,21 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "shader",
+  "state": {
+    "preset": "voronoi",
+    "source": "vec2 h(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}vec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*12.*uParams.x;vec2 i=floor(p),f=fract(p);float a=10.,b=10.;vec2 id=vec2(0);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=vec2(x,y),q=g+.5+.38*sin(uTime+h(i+g)*6.28)-f;float d=dot(q,q);if(d<a){b=a;a=d;id=i+g;}else b=min(b,d);}vec3 c=.5+.5*cos(vec3(0,2,4)+h(id).x*6.28);return (c*(.12+.35*exp(-a*3.))+vec3(.7,.9,1.)*exp(-abs(b-a)*25.)*uParams.y)*uParams.w;}",
+    "tone": "aces",
+    "speed": 1,
+    "ev": -0.5,
+    "bloom": 0.55,
+    "threshold": 1,
+    "p0": 1,
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "time": 0,
+    "playing": true,
+    "draft": "vec2 h(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}vec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*12.*uParams.x;vec2 i=floor(p),f=fract(p);float a=10.,b=10.;vec2 id=vec2(0);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=vec2(x,y),q=g+.5+.38*sin(uTime+h(i+g)*6.28)-f;float d=dot(q,q);if(d<a){b=a;a=d;id=i+g;}else b=min(b,d);}vec3 c=.5+.5*cos(vec3(0,2,4)+h(id).x*6.28);return (c*(.12+.35*exp(-a*3.))+vec3(.7,.9,1.)*exp(-abs(b-a)*25.)*uParams.y)*uParams.w;}"
+  }
+}

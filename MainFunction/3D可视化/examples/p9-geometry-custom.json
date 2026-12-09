@@ -1,0 +1,23 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "geometry",
+  "state": {
+    "shape": "custom",
+    "palette": "jade",
+    "speed": 0.5,
+    "detail": 4,
+    "wire": false,
+    "playing": true,
+    "x": 0.38,
+    "y": 0.3,
+    "distance": 4.6,
+    "time": 0.9082999999999996,
+    "custom": {
+      "fx": "(0.85+0.32*cos(2*pi*v))*cos(2*pi*u)",
+      "fy": "0.32*sin(2*pi*v)",
+      "fz": "(0.85+0.32*cos(2*pi*v))*sin(2*pi*u)",
+      "segments": 64
+    }
+  }
+}

@@ -1,0 +1,8 @@
+const assert=require('assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');global.window=global;
+for(const f of ['flight-core','scene-graph','universe-core'])vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../shared',f+'.js'),'utf8'),{filename:f});
+const U=StudioUniverseCore,F=StudioFlight,ball={id:'star',position:[0,0,0],radius:10};
+let a=U.sweep([0,0,100],[0,0,-100],[ball]);assert(a.hit===ball);assert(Math.abs(a.position[2]-12)<.00001);let b=U.sweep(a.position,[0,0,110],[ball]);assert(!b.hit&&b.position[2]===110);
+assert.deepEqual(U.sweep([0,0,11],[0,0,20],[ball]).position,[0,0,20]);assert(U.sweep([0,0,11],[0,0,0],[ball]).hit);assert(!U.sweep([20,0,100],[20,0,-100],[ball]).hit);assert(U.sweep([0,0,100],[0,0,-100],[ball,{id:'far',position:[0,0,50],radius:1}]).hit.id==='far');
+assert.deepEqual(U.flightInput(new Set(['w','arrowup'])),[0,0,-1]);assert.deepEqual(U.flightInput(new Set(['s','arrowdown'])),[0,0,1]);assert.deepEqual(U.flightInput(new Set(['r','v','a','d'])),[0,0,0]);assert.deepEqual(U.flightInput(new Set(['pageup'])),[0,1,0]);
+let c=U.cache(1289);c.update([0,0,0]);const original=c.stars.map(x=>x.id).sort();for(let i=1;i<30;i++){c.update([0,0,i*U.SIZE]);assert(c.count===27);const n=U.nearbySystems(c.stars,[0,0,i*U.SIZE]);assert(n.length>=1&&n.length<=4);assert(n[0].id===U.nearest(c.stars,[0,0,i*U.SIZE]).id);}for(let i=29;i>=0;i--)c.update([0,0,i*U.SIZE]);assert.deepEqual(c.stars.map(x=>x.id).sort(),original);
+console.log('PASS Preview17: swept contact, outward recovery, input aliases, bounded neighbouring systems, deterministic reverse exploration');

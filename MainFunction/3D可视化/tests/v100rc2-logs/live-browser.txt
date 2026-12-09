@@ -1,6 +1,0 @@
-PASS lab and director live adapters, actual application buffer uploads, no extra iframe
-PASS built-in shader time and mesh commands on shared context
-PASS dynamic layer properties persist
-PASS actual composition video encode, 1280x720, silent, time restore (mock render)
-PASS live composition sequence ZIP encoding (mock render)
-PASS no errors or external requests

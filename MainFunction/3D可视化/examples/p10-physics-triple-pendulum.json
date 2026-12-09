@@ -1,0 +1,21 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "physics",
+  "state": {
+    "mode": "triple-pendulum",
+    "gravity": 9.8,
+    "wind": 5,
+    "stiffness": 0.85,
+    "collide": true,
+    "wire": false,
+    "pbr": false,
+    "metalness": 0.35,
+    "roughness": 0.42,
+    "playing": true,
+    "x": 0.36,
+    "y": 0.35,
+    "distance": 6,
+    "time": 0.40833333333333377
+  }
+}

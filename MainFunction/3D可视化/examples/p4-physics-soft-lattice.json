@@ -1,0 +1,18 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "physics",
+  "state": {
+    "mode": "soft",
+    "gravity": 9.8,
+    "wind": 5,
+    "stiffness": 0.85,
+    "collide": true,
+    "wire": false,
+    "playing": true,
+    "x": 0.36,
+    "y": 0.35,
+    "distance": 6,
+    "time": 0.5666666666666671
+  }
+}

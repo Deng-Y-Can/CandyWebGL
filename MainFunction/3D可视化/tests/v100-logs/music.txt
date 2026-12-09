@@ -1,5 +1,0 @@
-NOTE: file:// blocked by test environment; using actual inline resources instead
-PASS: actual Web Audio synthesized demo, spectrum and pause
-PASS: actual WAV decode, play, pause, seek
-PASS: synthetic microphone stream routing and stop (no hardware microphone)
-PASS: five modes, settings validation, invalid file rollback, project recovery, release, zero network

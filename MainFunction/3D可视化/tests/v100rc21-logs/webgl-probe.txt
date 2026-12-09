@@ -1,1 +1,0 @@
-SKIP: browser cannot create WebGL2 context; no real browser acceptance.

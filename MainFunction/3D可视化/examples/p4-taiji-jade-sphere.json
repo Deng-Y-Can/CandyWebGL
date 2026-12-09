@@ -1,0 +1,16 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "taiji",
+  "state": {
+    "x": 25,
+    "y": 0,
+    "z": 0,
+    "mode": "z",
+    "direction": 1,
+    "shape": "sphere",
+    "material": "jade",
+    "speed": 45,
+    "light": false
+  }
+}

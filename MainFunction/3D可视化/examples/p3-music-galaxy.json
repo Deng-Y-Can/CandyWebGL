@@ -1,0 +1,22 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "music",
+  "state": {
+    "mode": "galaxy",
+    "palette": "cosmic",
+    "count": 6000,
+    "sensitivity": 1,
+    "size": 7.2,
+    "speed": 0.35,
+    "force": "none",
+    "strength": 0.65,
+    "volume": 0.65,
+    "loop": true,
+    "rx": 0.65,
+    "ry": 0,
+    "distance": 3.7,
+    "source": "demo",
+    "sourceName": "原创合成节奏"
+  }
+}

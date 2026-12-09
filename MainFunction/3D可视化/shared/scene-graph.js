@@ -1,0 +1,7 @@
+/* 公共 TRS 层级：局部变换、父子组合、拓扑校验；使用 JS double，适合大尺度世界。 */
+(()=>{'use strict';const F=StudioFlight,finite=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite),identity=()=>({position:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1]});
+function transform(v={}){const p=v.position??[0,0,0],q=v.rotation??[0,0,0,1],s=v.scale??[1,1,1];if(!finite(p,3)||!finite(q,4)||F.norm(q)<1e-10||!finite(s,3)||s.some(x=>x<=0))throw Error('无效节点变换');return {position:p.slice(),rotation:F.unit(q),scale:s.slice()};}
+// 约定层级使用 TRS（不保存非均匀缩放与旋转组合产生的剪切），宇宙层级均为单位缩放。
+function compose(parent,local){return {position:F.add(parent.position,F.rotate(parent.rotation,local.position.map((v,i)=>v*parent.scale[i]))),rotation:F.unit(F.mul(parent.rotation,local.rotation)),scale:local.scale.map((v,i)=>v*parent.scale[i])};}
+function evaluate(nodes){const by=new Map(),done=new Map(),visiting=new Set();for(const n of nodes){if(typeof n.id!=='string'||!n.id||by.has(n.id))throw Error('无效或重复节点 ID');by.set(n.id,n);}function visit(id){if(done.has(id))return done.get(id);if(visiting.has(id))throw Error('场景层级存在循环');const n=by.get(id);if(!n)throw Error('父节点不存在');visiting.add(id);const local=transform(n.local),p=n.parent==null?identity():visit(n.parent),world=compose(p,local);visiting.delete(id);done.set(id,world);return world;}for(const id of by.keys())visit(id);return done;}
+window.StudioSceneGraph=Object.freeze({identity,transform,compose,evaluate});})();

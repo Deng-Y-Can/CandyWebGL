@@ -1,0 +1,25 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "shader",
+  "state": {
+    "preset": "newtonfractal",
+    "source": "vec2 mul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}vec3 paint(vec2 uv){vec2 z=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*3./uParams.x+.3*(uMouse-.5);float k=0.;for(int i=0;i<50;i++){vec2 zz=mul(z,z),f=mul(zz,z)-vec2(1,0),d=3.*zz;z-=mul(f,vec2(d.x,-d.y))/max(dot(d,d),.00001);k=float(i);if(length(f)<.001)break;}float a=atan(z.y,z.x);return (.5+.5*cos(vec3(0,2.094,4.188)+a))*exp(-k*.055)*uParams.y*uParams.w;}",
+    "tone": "aces",
+    "speed": 1,
+    "ev": -0.5,
+    "bloom": 0.55,
+    "threshold": 1,
+    "p0": 1,
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "time": 0.23330000000000006,
+    "playing": true,
+    "draft": "vec2 mul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}vec3 paint(vec2 uv){vec2 z=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*3./uParams.x+.3*(uMouse-.5);float k=0.;for(int i=0;i<50;i++){vec2 zz=mul(z,z),f=mul(zz,z)-vec2(1,0),d=3.*zz;z-=mul(f,vec2(d.x,-d.y))/max(dot(d,d),.00001);k=float(i);if(length(f)<.001)break;}float a=atan(z.y,z.x);return (.5+.5*cos(vec3(0,2.094,4.188)+a))*exp(-k*.055)*uParams.y*uParams.w;}",
+    "feedback": false,
+    "bufferSource": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "bufferDraft": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "feedbackDraft": false
+  }
+}

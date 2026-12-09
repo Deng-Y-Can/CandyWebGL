@@ -1,0 +1,96 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "universe",
+  "savedAt": "2026-12-09T06:00:00Z",
+  "state": {
+    "quality": "medium",
+    "speed": 0.2,
+    "view": {
+      "angleX": 0,
+      "angleY": 0,
+      "cameraX": 0,
+      "cameraY": 0,
+      "cameraZ": 150
+    },
+    "flags": {
+      "autoRotateBtn": false,
+      "toggleStarsBtn": true,
+      "toggleMeteorsBtn": true,
+      "toggleGalaxiesBtn": true,
+      "toggleNebulasBtn": true,
+      "togglePlanetsBtn": true,
+      "toggleCometsBtn": true,
+      "toggleBlackHolesBtn": true,
+      "toggleClustersBtn": true,
+      "toggleDustBtn": true
+    },
+    "mode": "explore",
+    "galaxy": "spiral",
+    "seed": 1289,
+    "focus": 0,
+    "orbits": true,
+    "clock": 0,
+    "explore": {
+      "position": [
+        1050,
+        1100,
+        -1100
+      ],
+      "q": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "speed": 1800,
+      "elapsed": 0,
+      "target": "0,0,-1:0",
+      "viewMode": "free",
+      "orbitYaw": 0,
+      "orbitPitch": 0.15,
+      "orbitDistance": 5,
+      "wheelMode": "move",
+      "flightStyle": "direct",
+      "autoLand": false,
+      "travel": 0,
+      "visited": [
+        "0,0,0"
+      ],
+      "bookmarks": [
+        {
+          "name": "初始星域",
+          "position": [
+            0,
+            8,
+            85
+          ],
+          "q": [
+            0.046903,
+            0,
+            0,
+            0.9988995
+          ],
+          "target": "0,0,0:0/p0",
+          "speed": 120
+        },
+        {
+          "name": "星域边界",
+          "position": [
+            1050,
+            1100,
+            -1100
+          ],
+          "q": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "target": "0,0,-1:0",
+          "speed": 1800
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "shader",
+  "state": {
+    "source": "vec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*14.*uParams.x;vec2 h=vec2(1.,1.73205);vec2 a=mod(p,h)-h*.5,b=mod(p-h*.5,h)-h*.5;vec2 q=dot(a,a)<dot(b,b)?a:b,c=p-q;float d=max(abs(q.x),dot(abs(q),vec2(.5,.866)));float wave=.5+.5*sin(length(c)*1.5-uTime*3.);vec3 col=.5+.5*cos(vec3(0,2,4)+wave*3.);return (col*(exp(-abs(d-.45)*38.)+.25*wave)+vec3(.01,.015,.03))*uParams.y*uParams.w;}",
+    "preset": "hexwave",
+    "tone": "aces",
+    "speed": 1,
+    "ev": -0.5,
+    "bloom": 0.55,
+    "threshold": 1,
+    "p0": 1,
+    "p1": 1,
+    "p2": 1,
+    "p3": 1,
+    "time": 0.5833,
+    "playing": true,
+    "draft": "vec3 paint(vec2 uv){vec2 p=(uv-.5)*vec2(uResolution.x/uResolution.y,1.)*14.*uParams.x;vec2 h=vec2(1.,1.73205);vec2 a=mod(p,h)-h*.5,b=mod(p-h*.5,h)-h*.5;vec2 q=dot(a,a)<dot(b,b)?a:b,c=p-q;float d=max(abs(q.x),dot(abs(q),vec2(.5,.866)));float wave=.5+.5*sin(length(c)*1.5-uTime*3.);vec3 col=.5+.5*cos(vec3(0,2,4)+wave*3.);return (col*(exp(-abs(d-.45)*38.)+.25*wave)+vec3(.01,.015,.03))*uParams.y*uParams.w;}",
+    "feedback": false,
+    "bufferSource": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "bufferDraft": "// Buffer A: previous frame in uBuffer (linear RGBA8)\nvec3 paint(vec2 uv){vec2 q=uv-.5;float a=.012*uParams.x;vec2 p=mat2(cos(a),-sin(a),sin(a),cos(a))*q*1.014+.5;vec3 c=texture(uBuffer,p).rgb*.966;vec2 center=.5+.29*vec2(cos(uTime*1.9),sin(uTime*2.3));vec2 d=(uv-center)*vec2(uResolution.x/uResolution.y,1.);vec3 hue=.55+.45*cos(vec3(0.,2.1,4.2)+uTime*.8);c+=hue*exp(-dot(d,d)*1700.)*.6*uParams.y;return min(c,1.);}",
+    "feedbackDraft": false
+  }
+}

@@ -1,6 +1,0 @@
-OpenGL ES renderer: llvmpipe (LLVM 19.1.7, 256 bits)
-PASS: migrated particle/drone vertex, fragment and gradient shaders
-PASS: background, point cloud, Taiji, poetry shader compile and link
-PASS: actual Mesa GLES3 Taiji framebuffer has rendered geometry and varying colors
-PASS: actual GLES3 render physics
-PASS: actual GLES3 render terrain

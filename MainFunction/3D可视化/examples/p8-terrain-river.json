@@ -1,0 +1,27 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "terrain",
+  "state": {
+    "playing": true,
+    "x": 0.36,
+    "y": 0.35,
+    "distance": 6,
+    "time": 0.14166666666666666,
+    "mode": "river",
+    "seed": 2026,
+    "resolution": 48,
+    "roughness": 1.35,
+    "sea": 0,
+    "wire": false,
+    "water": true,
+    "adaptiveLOD": true,
+    "weather": "clear",
+    "hour": 14,
+    "cycle": false,
+    "vegetation": false,
+    "wx": 0,
+    "wz": 0,
+    "alt": 1.4
+  }
+}

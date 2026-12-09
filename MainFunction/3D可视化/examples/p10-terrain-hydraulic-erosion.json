@@ -1,0 +1,26 @@
+{
+  "format": "3d-visual-studio",
+  "version": 1,
+  "module": "terrain",
+  "state": {
+    "mode": "hydraulic",
+    "erosion": 2400,
+    "biome": "classic",
+    "seed": 202610,
+    "resolution": 96,
+    "roughness": 1.35,
+    "sea": 0,
+    "wire": false,
+    "water": true,
+    "adaptiveLOD": true,
+    "weather": "clear",
+    "hour": 14,
+    "cycle": false,
+    "vegetation": false,
+    "playing": true,
+    "x": 0.36,
+    "y": 0.35,
+    "distance": 6,
+    "time": 0
+  }
+}
