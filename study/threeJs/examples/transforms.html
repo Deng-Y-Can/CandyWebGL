@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>父子坐标变换 · 独立示例</title><style>body{margin:0;background:#101827;color:#e2e8f0;font:14px system-ui}header{padding:16px 20px}h1{margin:8px 0;font-size:22px}a{color:#5eead4}#view{height:55vh;min-height:280px}canvas{display:block;width:100%;height:100%}#controls{padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px}label{display:grid;gap:6px}input{accent-color:#5eead4}#out{padding:8px 20px;color:#9ce8da;white-space:pre-wrap;overflow-wrap:anywhere}#error{padding:0 20px;color:#fbbf24}</style><script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head><body><header><a href="../index.html">← 返回工作台</a><h1>父子坐标变换</h1><p>拖动角度，观察子物体的世界坐标。 独立 HTML 源码仅依赖 Three.js 和 OrbitControls，无需公共工作台。</p></header><div id="view"></div><div id="controls"></div><div id="out"></div><p id="error">如场景未出现，请确认已安装依赖并使用本地 HTTP 服务。</p><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#view'),out=document.querySelector('#out');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);
+const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(5,4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});host.append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const fmt=v=>'('+v.toArray().map(x=>x.toFixed(2)).join(', ')+')';
+function slider(name,value,min,max,step,apply){const label=document.createElement('label');const text=document.createElement('span');const input=document.createElement('input');input.type='range';Object.assign(input,{value,min,max,step});text.textContent=name+' '+value;input.oninput=()=>{text.textContent=name+' '+input.value;apply(Number(input.value));};label.append(text,input);document.querySelector('#controls').append(label);}
+const parent = new THREE.Group(); scene.add(parent);
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1.3,1.3,1.3), new THREE.MeshNormalMaterial());
+const child = new THREE.Mesh(new THREE.BoxGeometry(.65,.65,.65), new THREE.MeshNormalMaterial());
+parent.add(cube,child); child.position.x=2; parent.position.y=1;
+parent.add(new THREE.AxesHelper(1.5)); scene.add(new THREE.GridHelper(10,10),new THREE.AxesHelper(3));
+slider('父级 Y 旋转°',0,-180,180,1,v=>parent.rotation.y=v*Math.PI/180);
+slider('父级 X 位移',0,-2,2,.1,v=>parent.position.x=v);
+function update(){parent.updateMatrixWorld(true);const p=child.getWorldPosition(new THREE.Vector3());out.textContent='局部 '+fmt(child.position)+' | 世界 '+fmt(p);}
+
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();document.querySelector('#error').hidden=true;
+renderer.setAnimationLoop(()=>{update();controls.update();renderer.render(scene,camera);});
+</script></body></html>

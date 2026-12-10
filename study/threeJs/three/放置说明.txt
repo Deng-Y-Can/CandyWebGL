@@ -1,0 +1,8 @@
+将 three-0.180.0.tgz 解压后，把 package 文件夹内的全部内容复制到此目录。
+正确路径：three/build/three.module.js 和 three/examples/jsm/。
+不要形成 three/package/ 或 three/three/ 嵌套目录。
+后续更新代码时保留此目录；不需要 npm install 或联网。
+V1.4 新增立体文字需要 three/examples/fonts/helvetiker_regular.typeface.json（官方 r180 npm 包已包含）。
+V1.6 新增 SSAOPass、BokehPass、OutlinePass 等已包含在完整 r180 npm 包中。保留原有完整运行库即可。
+V1.7 需要 three/examples/jsm/libs/ammo.wasm.js、ammo.wasm.wasm 及 objects/Sky.js（均已包含在完整 r180 npm 包中）。
+V2.0 WebGPU/TSL 需要 three/build/three.webgpu.js 和 three/build/three.tsl.js（完整 r180 npm 包已包含）。

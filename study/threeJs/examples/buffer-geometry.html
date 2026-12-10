@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自定义 BufferGeometry · 独立示例</title><style>body{margin:0;background:#101827;color:#e2e8f0;font:14px system-ui}header{padding:16px 20px}h1{margin:8px 0;font-size:22px}a{color:#5eead4}#view{height:55vh;min-height:280px}canvas{display:block;width:100%;height:100%}#controls{padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px}label{display:grid;gap:6px}input{accent-color:#5eead4}#out{padding:8px 20px;color:#9ce8da;white-space:pre-wrap;overflow-wrap:anywhere}#error{padding:0 20px;color:#fbbf24}</style><script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head><body><header><a href="../index.html">← 返回工作台</a><h1>自定义 BufferGeometry</h1><p>从位置、UV 和索引构建金字塔，观察线框与法线。 独立 HTML 源码仅依赖 Three.js 和 OrbitControls，无需公共工作台。</p></header><div id="view"></div><div id="controls"></div><div id="out"></div><p id="error">如场景未出现，请确认已安装依赖并使用本地 HTTP 服务。</p><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#view'),out=document.querySelector('#out');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);
+const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(5,4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});host.append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const fmt=v=>'('+v.toArray().map(x=>x.toFixed(2)).join(', ')+')';
+function slider(name,value,min,max,step,apply){const label=document.createElement('label');const text=document.createElement('span');const input=document.createElement('input');input.type='range';Object.assign(input,{value,min,max,step});text.textContent=name+' '+value;input.oninput=()=>{text.textContent=name+' '+input.value;apply(Number(input.value));};label.append(text,input);document.querySelector('#controls').append(label);}
+const g=new THREE.BufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,-1,1,0,-1,1,0,1,-1,0,1,0,1.9,0],3));
+g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1,.5,.5],2));
+g.setIndex([0,1,2,0,2,3,0,4,1,1,4,2,2,4,3,3,4,0]);g.computeVertexNormals();
+const m=new THREE.Mesh(g,new THREE.MeshNormalMaterial({side:THREE.DoubleSide}));scene.add(m,new THREE.GridHelper(10,10));
+const edges=new THREE.Mesh(g,new THREE.MeshBasicMaterial({wireframe:true,color:0xffffff}));m.add(edges);
+slider('模型旋转°',0,-180,180,1,v=>m.rotation.y=v*Math.PI/180);
+slider('线框 0/1',1,0,1,1,v=>edges.visible=!!v);
+function update(){out.textContent=`顶点 ${g.attributes.position.count} | 索引 ${g.index.count} | 三角面 ${g.index.count/3}`;}
+
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();document.querySelector('#error').hidden=true;
+renderer.setAnimationLoop(()=>{update();controls.update();renderer.render(scene,camera);});
+</script></body></html>

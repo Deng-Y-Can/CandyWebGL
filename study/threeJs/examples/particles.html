@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPU 星尘 · 独立示例</title><style>body{margin:0;background:#101827;color:#e2e8f0;font:14px system-ui}header{padding:16px 20px}h1{margin:8px 0;font-size:22px}a{color:#5eead4}#view{height:65vh;min-height:280px}canvas{display:block;width:100%;height:100%}#controls{padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px}label{display:grid;gap:6px}input{accent-color:#5eead4}#error{padding:0 20px;color:#fbbf24}</style><script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head><body><header><a href="../index.html">← 返回工作台</a><h1>GPU 星尘</h1><p>一次上传初始位置和随机相位，顶点着色器驱动粒子闪烁及运动。</p></header><div id="view"></div><div id="controls"></div><p id="error">若场景未出现，请确认本地 three/ 运行库及 HTTP 服务。</p><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const host=document.querySelector('#view'),panel=document.querySelector('#controls');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080c18);
+const camera=new THREE.PerspectiveCamera(50,1,.1,200);camera.position.set(0,4,18);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.toneMapping=THREE.ACESFilmicToneMapping;host.append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+function slider(name,min,max,step,value,apply){const l=document.createElement('label'),input=document.createElement('input');input.type='range';Object.assign(input,{min,max,step,value});l.textContent=name;input.oninput=()=>apply(Number(input.value));l.append(input);panel.append(l);}
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),dpr=Math.min(2,devicePixelRatio||1);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();uniforms.uDpr.value=dpr;}
+const n=8000,positions=new Float32Array(n*3),seeds=new Float32Array(n);
+for(let i=0;i<n;i++){positions.set([(Math.random()-.5)*16,(Math.random()-.5)*10,(Math.random()-.5)*8],i*3);seeds[i]=Math.random();}
+const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('aSeed',new THREE.BufferAttribute(seeds,1));
+const uniforms={uTime:{value:0},uSize:{value:3},uDpr:{value:1}};
+const mat=new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute float aSeed; uniform float uTime,uSize,uDpr; varying float alpha;void main(){vec3 p=position;p.y+=sin(uTime+aSeed*30.)*.6;alpha=.55+.45*sin(uTime*2.+aSeed*40.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uSize*uDpr*(.7+aSeed);}`,
+ fragmentShader:`varying float alpha; void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(.35,.75,1.,alpha*(1.-smoothstep(.05,.5,r)));}`});
+scene.add(new THREE.Points(geometry,mat));slider('大小',1,8,.1,3,v=>uniforms.uSize.value=v);
+resize();window.addEventListener('resize',resize);document.querySelector('#error').hidden=true;
+renderer.setAnimationLoop(t=>{controls.update();uniforms.uTime.value=t/1000;renderer.render(scene,camera);});
+</script></body></html>

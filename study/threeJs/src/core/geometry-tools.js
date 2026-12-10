@@ -1,0 +1,7 @@
+import * as THREE from 'three';
+export function fromData(data){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));g.setIndex(data.indices);g.computeVertexNormals();g.computeBoundingSphere();return g;}
+export function lineSegments(points,color=0x92f6da){return new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(points,3)),new THREE.LineBasicMaterial({color}));}
+export function normalLines(g,max=1600){const p=g.getAttribute('position'),n=g.getAttribute('normal'),coords=[];if(n)for(let i=0;i<p.count;i+=Math.max(1,Math.ceil(p.count/max))){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);coords.push(x,y,z,x+.22*n.getX(i),y+.22*n.getY(i),z+.22*n.getZ(i));}return lineSegments(coords,0x7ce7ff);}
+export function uvLines(g){const uv=g.getAttribute('uv'),idx=g.getIndex(),coords=[];if(uv){const count=idx?idx.count:uv.count;for(let i=0;i+2<count;i+=3){for(let j=0;j<3;j++){const a=idx?idx.getX(i+j):i+j,b=idx?idx.getX(i+(j+1)%3):i+(j+1)%3;coords.push(uv.getX(a)*3-1.5,uv.getY(a)*3-1.5,0,uv.getX(b)*3-1.5,uv.getY(b)*3-1.5,0);}}}return lineSegments(coords,0x5eead4);}
+export function setArrow(arrow,v,origin){const len=v.length();arrow.visible=len>1e-8;arrow.position.copy(origin);if(arrow.visible){arrow.setDirection(v.clone().normalize());arrow.setLength(len,Math.min(.25,len*.35),Math.min(.14,len*.2));}}
+export const fmt=v=>`(${v.toArray().map(x=>x.toFixed(2)).join(', ')})`;

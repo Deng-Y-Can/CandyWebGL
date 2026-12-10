@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GLSL 渐变与顶点波纹 · 独立示例</title><style>body{margin:0;background:#101827;color:#e2e8f0;font:14px system-ui}header{padding:16px 20px}h1{margin:8px 0;font-size:22px}a{color:#5eead4}#view{height:65vh;min-height:280px}canvas{display:block;width:100%;height:100%}#controls{padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px}label{display:grid;gap:6px}input{accent-color:#5eead4}#error{padding:0 20px;color:#fbbf24}</style><script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head><body><header><a href="../index.html">← 返回工作台</a><h1>GLSL 渐变与顶点波纹</h1><p>以 UV 渐变为片元颜色，以时间和正弦波计算顶点偏移。无需工作台。</p></header><div id="view"></div><div id="controls"></div><p id="error">若场景未出现，请确认本地 three/ 运行库及 HTTP 服务。</p><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const host=document.querySelector('#view'),panel=document.querySelector('#controls');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080c18);
+const camera=new THREE.PerspectiveCamera(50,1,.1,200);camera.position.set(0,2,7);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.toneMapping=THREE.ACESFilmicToneMapping;host.append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+function slider(name,min,max,step,value,apply){const l=document.createElement('label'),input=document.createElement('input');input.type='range';Object.assign(input,{min,max,step,value});l.textContent=name;input.oninput=()=>apply(Number(input.value));l.append(input);panel.append(l);}
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),dpr=Math.min(2,devicePixelRatio||1);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const uniforms={uTime:{value:0},uAmplitude:{value:.35}};
+const material=new THREE.ShaderMaterial({uniforms,side:THREE.DoubleSide,
+ vertexShader:`uniform float uTime,uAmplitude; varying vec2 vUv; void main(){vUv=uv; vec3 p=position; p.z+=sin(p.x*4.+uTime)*uAmplitude; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+ fragmentShader:`varying vec2 vUv; void main(){gl_FragColor=vec4(vUv.x,vUv.y,0.8,1.);}`});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(4,4,80,80),material));
+slider('振幅',0,1,.01,.35,v=>uniforms.uAmplitude.value=v);
+resize();window.addEventListener('resize',resize);document.querySelector('#error').hidden=true;
+renderer.setAnimationLoop(t=>{controls.update();uniforms.uTime.value=t/1000;renderer.render(scene,camera);});
+</script></body></html>

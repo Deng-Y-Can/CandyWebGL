@@ -1,0 +1,26 @@
+export const catalog = [
+ {id:'01',title:'基础场景',tag:'入门',symbol:'⬡',color:'#5eead4',desc:'从旋转立方体到父子层级、局部与世界坐标。',topics:['Scene、Camera、Renderer','Object3D 父子关系与 TRS','localToWorld / worldToLocal'],file:'basics'},
+ {id:'02',title:'几何体',tag:'基础',symbol:'◇',color:'#93c5fd',desc:'探索 24 种几何体、参数曲面与 BufferGeometry 拓扑。',topics:['内置、旋转、拉伸、管状与参数几何','position / index / normal / uv','三角面索引与 UV 展开'],file:'geometry'},
+ {id:'03',title:'材质与纹理',tag:'基础',symbol:'◐',color:'#f9a8d4',desc:'10 种常用材质、8 种物理预设、PBR 对比、纹理 UV 与光学实验。',topics:['常用材质与 PBR 材质预设','颜色、法线、粗糙度、金属度、AO 与凹凸贴图','HDR 环境反射、透射、折射率、色散'],file:'materials'},
+ {id:'04',title:'光照系统',tag:'基础',symbol:'☀',color:'#fcd34d',desc:'六种光源、九种光照组合、HDR 环境与阴影对比。',topics:['环境、半球、方向、点、聚光、矩形面光源','Basic / PCF / VSM 阴影与分辨率','光源组合、衰减和 HDR 环境'],file:'lighting'},
+ {id:'05',title:'动画系统',tag:'交互',symbol:'◷',color:'#c4b5fd',desc:'关键帧、缓动补间、骨骼蒙皮、动画混合与路径时间轴。',topics:['时间轴拖动与播放控制','AnimationMixer、骨骼权重与混合','缓动函数与等弧长路径'],file:'animation'},
+ {id:'06',title:'相机控制',tag:'交互',symbol:'⌖',color:'#67e8f9',desc:'透视与正交投影、轨道、第一人称、自由飞行和目标跟随。',topics:['PerspectiveCamera / OrthographicCamera','WASD 第一人称及飞行控制','目标跟随、平滑插值与预设视角'],file:'camera'},
+ {id:'07',title:'模型加载',tag:'资源',symbol:'⬢',color:'#86efac',desc:'六种模型格式、本地文件与纹理、模型结构树、材质和动画。',topics:['GLTF / GLB / OBJ / FBX / STL / PLY','Box3 自动居中与视角适配','材质编辑和 AnimationMixer'],file:'model'},
+ {id:'08',title:'粒子系统',tag:'进阶',symbol:'✦',color:'#a5b4fc',desc:'八种 GPU 粒子：星空、银河、烟花、火焰、雨雪、烟雾与文字。',topics:['静态 BufferAttribute 与 GPU 解析运动','粒子生命周期、风力和扩散','Canvas 文字采样与混合'],file:'particles'},
+ {id:'09',title:'后期处理',tag:'进阶',symbol:'✺',color:'#fdba74',desc:'Bloom、景深、描边、SSAO、FXAA 与原图分屏对比。',topics:['EffectComposer 多通道组合','SSAO / Bokeh / Outline / Bloom / FXAA','原图分屏、物理像素与输出色彩'],file:'post'},
+ {id:'10',title:'数学与坐标变换',tag:'基础',symbol:'∑',color:'#c4b5fd',desc:'可视化向量运算、矩阵 TRS 与四元数插值。',topics:['向量加减、点积、叉积、投影','Matrix4 compose 与矩阵乘法','Quaternion SLERP 与单位四元数'],file:'math'},
+ {id:'11',title:'鼠标交互与射线检测',tag:'交互',symbol:'⌘',color:'#fbbf24',desc:'射线拾取、悬停高亮、平面拖拽与三轴变换手柄。',topics:['Raycaster 与 NDC','TransformControls、局部/世界坐标','平面拖拽与吸附'],file:'interaction'},
+ {id:'12',title:'曲线与路径',tag:'基础',symbol:'∿',color:'#67e8f9',desc:'贝塞尔、样条、螺旋曲线、管状体与参数曲面。',topics:['控制点与切向量','getPointAt 弧长采样','TubeGeometry 与 P(u,v)'],file:'curves'},
+ {id:'13',title:'Shader 着色器',tag:'进阶',symbol:'◈',color:'#f0abfc',desc:'GLSL 实时代码编辑、渐变、噪声、扫描、溶解与顶点变形。',topics:['Vertex Shader / Fragment Shader','Uniform / Attribute / Varying','噪声、discard、顶点变形与编译日志'],file:'shader'},
+ {id:'14',title:'物理引擎',tag:'仿真',symbol:'⚙',color:'#fbbf24',desc:'Ammo 刚体、堆叠、骨牌、弹球、摩擦、关节及布料。',topics:['Bullet / Ammo WASM 刚体碰撞','固定时间步长、恢复系数与摩擦','Verlet 质点、结构剪切弯曲约束'],file:'physics'},
+ {id:'15',title:'程序化地形',tag:'仿真',symbol:'△',color:'#86efac',desc:'山脉、岛屿、沙漠、峡谷及可复现的分形噪声。',topics:['种子与值噪声 fBm','高度场与顶点颜色','网格细分、法线与海平面'],file:'terrain'},
+ {id:'16',title:'水面与流体',tag:'仿真',symbol:'≈',color:'#67e8f9',desc:'解析波面、数值涟漪、线性浅水流与速度场。',topics:['波动方程与有限差分','CFL 稳定性、阻尼与交错速度网格','射线平面交点和动态网格'],file:'water'},
+ {id:'17',title:'文字与标注',tag:'交互',symbol:'Aa',color:'#f9a8d4',desc:'立体文字、公告板标签、三轴 AABB 尺寸与实时更新。',topics:['FontLoader / TextGeometry','CanvasTexture 与 Sprite','Box3 世界包围盒尺寸'],file:'labels'},
+ {id:'18',title:'实例化与性能优化',tag:'进阶',symbol:'▦',color:'#7dd3fc',desc:'独立 Mesh、InstancedMesh、BatchedMesh、合并几何及 LOD 性能对比。',topics:['共享几何与实例矩阵','BatchedMesh 多几何批量提交、静态合并','LOD、视锥裁剪与实际 Draw Calls'],file:'performance'},
+ {id:'19',title:'场景编辑器',tag:'资源',symbol:'▧',color:'#a7f3d0',desc:'创建与导入物体、结构树、三轴变换、撤销重做、保存和导出。',topics:['Object3D 与 TransformControls','CommandHistory 撤销重做','ObjectLoader / GLTFExporter'],file:'editor'},
+ {id:'20',title:'数据可视化',tag:'实战',symbol:'▥',color:'#f9a8d4',desc:'三维柱状图、折线、散点、动态热力场与 CSV 导出。',topics:['数值到位置、尺寸与颜色的映射','Raycaster 数据拾取','热力场、种子模拟数据与 CSV'],file:'dataviz'},
+ {id:'21',title:'综合实战案例',tag:'实战',symbol:'⚙',color:'#fcd34d',desc:'智慧工厂、机械装配、建筑漫游和模拟设备数字孪生。',topics:['设备层级、生产线与装配动画','第一人称、简化墙体碰撞','模拟遥测、报警与设备选择'],file:'projects'},
+ {id:'22',title:'WebGPU 与 TSL',tag:'进阶',symbol:'◈',color:'#a5b4fc',desc:'可切换 WebGPU / WebGL 2 的 TSL 节点材质实验与兼容预览。',topics:['WebGPURenderer 异步初始化','TSL uniform、uv、sin、mix 和 positionNode','后端识别与失败回退'],file:'webgpu'},
+ {id:'23',title:'天空与自然环境',tag:'仿真',symbol:'☁',color:'#93c5fd',desc:'天空散射、太阳、昼夜循环、云、雨雪及雾。',topics:['Sky 大气散射近似','太阳方向与昼夜光照','天气粒子与 FogExp2'],file:'environment'}
+];
+export const lessonById=id=>catalog.find(x=>x.id===id);

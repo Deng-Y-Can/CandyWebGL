@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>射线拾取与变换手柄 · 独立示例</title><style>body{margin:0;background:#101827;color:#e2e8f0;font:14px system-ui}header{padding:16px 20px}h1{margin:8px 0;font-size:22px}a{color:#5eead4}#view{height:55vh;min-height:280px}canvas{display:block;width:100%;height:100%}#controls{padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px}label{display:grid;gap:6px}input{accent-color:#5eead4}#out{padding:8px 20px;color:#9ce8da;white-space:pre-wrap;overflow-wrap:anywhere}#error{padding:0 20px;color:#fbbf24}</style><script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head><body><header><a href="../index.html">← 返回工作台</a><h1>射线拾取与变换手柄</h1><p>点击物体选择，再用移动、旋转、缩放手柄操作。 独立 HTML 源码仅依赖 Three.js 和 OrbitControls，无需公共工作台。</p></header><div id="view"></div><div id="controls"></div><div id="out"></div><p id="error">如场景未出现，请确认已放置根目录 three/ 运行库并使用本地 HTTP 服务。</p><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#view'),out=document.querySelector('#out'),panel=document.querySelector('#controls');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);
+let camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(6,5,9);
+const renderer=new THREE.WebGLRenderer({antialias:true});host.append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1,0);controls.update();controls.enableDamping=true;
+scene.add(new THREE.GridHelper(12,12),new THREE.HemisphereLight(0xffffff,0x475569,1.4));const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(4,7,5);scene.add(light);
+function mesh(geo,color,x=0,y=1,z=0){const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color}));o.position.set(x,y,z);scene.add(o);return o;}
+function slider(name,min,max,step,value,apply){const l=document.createElement('label');const text=document.createElement('span');const input=document.createElement('input');input.type='range';Object.assign(input,{min,max,step,value});text.textContent=name;input.oninput=()=>apply(Number(input.value));l.append(text,input);panel.append(l);return input;}
+function button(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;panel.append(b);return b;}
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(w,h,false);if(camera.isPerspectiveCamera)camera.aspect=w/h;else{camera.left=-5*w/h;camera.right=5*w/h;}camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);document.querySelector('#error').hidden=true;
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+const objects=[mesh(new THREE.BoxGeometry(1.5,1.5,1.5),0x36d9a0,-2),mesh(new THREE.SphereGeometry(.8,32,16),0xff727c,1.5)];
+const transform=new TransformControls(camera,renderer.domElement);scene.add(transform.getHelper());transform.addEventListener('dragging-changed',e=>controls.enabled=!e.value);const ray=new THREE.Raycaster(),canvas=renderer.domElement;let down;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,!!transform.axis];});canvas.addEventListener('pointerup',e=>{if(!down||down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=canvas.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);const hit=ray.intersectObjects(objects)[0];if(hit)transform.attach(hit.object);else transform.detach();});
+for(const mode of ['translate','rotate','scale'])button(mode,()=>transform.setMode(mode));transform.attach(objects[0]);resize();renderer.setAnimationLoop(()=>{controls.update();out.textContent=transform.object?'position = '+transform.object.position.toArray().map(x=>x.toFixed(2)).join(', '):'未选择';renderer.render(scene,camera);});
+</script></body></html>

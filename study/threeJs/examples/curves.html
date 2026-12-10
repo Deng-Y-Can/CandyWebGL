@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>贝塞尔曲线与管状体 · 独立示例</title><style>body{margin:0;background:#101827;color:#e2e8f0;font:14px system-ui}header{padding:16px 20px}h1{margin:8px 0;font-size:22px}a{color:#5eead4}#view{height:55vh;min-height:280px}canvas{display:block;width:100%;height:100%}#controls{padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px}label{display:grid;gap:6px}input{accent-color:#5eead4}#out{padding:8px 20px;color:#9ce8da;white-space:pre-wrap;overflow-wrap:anywhere}#error{padding:0 20px;color:#fbbf24}</style><script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head><body><header><a href="../index.html">← 返回工作台</a><h1>贝塞尔曲线与管状体</h1><p>控制点决定曲线形状，采样点使用近似等弧长参数。 独立 HTML 源码仅依赖 Three.js 和 OrbitControls，无需公共工作台。</p></header><div id="view"></div><div id="controls"></div><div id="out"></div><p id="error">如场景未出现，请确认已安装依赖并使用本地 HTTP 服务。</p><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#view'),out=document.querySelector('#out');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);
+const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(5,4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});host.append(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const fmt=v=>'('+v.toArray().map(x=>x.toFixed(2)).join(', ')+')';
+function slider(name,value,min,max,step,apply){const label=document.createElement('label');const text=document.createElement('span');const input=document.createElement('input');input.type='range';Object.assign(input,{value,min,max,step});text.textContent=name+' '+value;input.oninput=()=>{text.textContent=name+' '+input.value;apply(Number(input.value));};label.append(text,input);document.querySelector('#controls').append(label);}
+const p=[[-2,-.6,0],[-1,2,1],[1,-2,-1],[2,.6,0]].map(a=>new THREE.Vector3(...a));
+const curve=new THREE.CubicBezierCurve3(...p);const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.15,12,false),new THREE.MeshNormalMaterial());scene.add(tube,new THREE.GridHelper(10,10));
+const controlsLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:0xffcf70}));scene.add(controlsLine);
+const point=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),new THREE.MeshBasicMaterial({color:0xff82b7}));scene.add(point);
+let t=.5;slider('弧长比例 t',.5,0,1,.01,v=>t=v);
+slider('控制点高度',2,-2,3,.1,v=>{p[1].y=v;curve.updateArcLengths();tube.geometry.dispose();tube.geometry=new THREE.TubeGeometry(curve,64,.15,12,false);controlsLine.geometry.dispose();controlsLine.geometry=new THREE.BufferGeometry().setFromPoints(p);});
+function update(){point.position.copy(curve.getPointAt(t));out.textContent=`长度约 ${curve.getLength().toFixed(3)} | 位置 ${fmt(point.position)} | 切线 ${fmt(curve.getTangentAt(t))}`;}
+
+function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();document.querySelector('#error').hidden=true;
+renderer.setAnimationLoop(()=>{update();controls.update();renderer.render(scene,camera);});
+</script></body></html>
